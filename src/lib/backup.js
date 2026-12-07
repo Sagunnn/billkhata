@@ -29,7 +29,7 @@ export function buildBackup(profile, expenses, trips = [], bank = {}, extras = n
 }
 
 const plain = (v) => v && typeof v === 'object' && !Array.isArray(v);
-const SETTINGS_FIELDS = ['ocrEngine', 'nepaliScript', 'theme', 'showLuckyDraw', 'visionProvider', 'models'];
+const SETTINGS_FIELDS = ['ocrEngine', 'nepaliScript', 'theme', 'showLuckyDraw', 'tasksOn', 'visionProvider', 'models'];
 
 /** Settings, payment QR, friends, groups… (older backups have none). Bad parts are left out. */
 function validateExtras(x) {
@@ -48,6 +48,7 @@ function validateExtras(x) {
     groups: list(x.groups, (g) => named(g) && Array.isArray(g.members)),
     receivedSplits: list(x.receivedSplits, plain),
     deletedTrips,
+    tasks: plain(x.tasks) ? x.tasks : undefined, // tidied by cleanTasks on restore
     myAvatar: plain(x.myAvatar) ? { gender: ['m', 'f'].includes(x.myAvatar.gender) ? x.myAvatar.gender : '', look: Number(x.myAvatar.look) || 0 } : undefined,
   };
 }

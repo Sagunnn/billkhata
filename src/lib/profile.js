@@ -1,6 +1,7 @@
 // User profile and app settings, kept in localStorage.
 // API keys stay in this browser only: they are never put in backups.
 import { OCR_ENGINES, REGIONS, VISION_PROVIDERS } from './constants.js';
+import { cleanTasks } from './tasks.js';
 
 const PROFILE_KEY = 'user_profile';
 const SETTINGS_KEY = 'billkhata_settings';
@@ -18,6 +19,7 @@ export const DEFAULT_SETTINGS = {
   nepaliScript: false,
   theme: 'system', // 'system' | 'light' | 'dark'
   showLuckyDraw: true, // the marigold lucky-draw strip on Home
+  tasksOn: false, // the task tracker: off (out of sight) until turned on in Settings
   visionProvider: 'gemini',
   apiKeys: { gemini: '', openai: '', anthropic: '' },
   models: Object.fromEntries(Object.entries(VISION_PROVIDERS).map(([k, v]) => [k, v.defaultModel])),
@@ -124,6 +126,15 @@ export function saveMyAvatar(v) {
   try { window.dispatchEvent(new Event('billkhata-avatar')); } catch { /* not in a browser */ }
 }
 
+/* ---------- task tracker (lib/tasks.js) ---------- */
+
+const TASKS_KEY = 'billkhata_tasks';
+export const loadTasks = () => cleanTasks(read(TASKS_KEY));
+export function saveTasks(v) {
+  write(TASKS_KEY, cleanTasks(v));
+  try { window.dispatchEvent(new Event('billkhata-tasks')); } catch { /* not in a browser */ }
+}
+
 /* ---------- deleted trips ---------- */
 
 const DELETED_TRIPS_KEY = 'billkhata_deleted_trips';
@@ -164,6 +175,7 @@ export function backupExtras() {
     receivedSplits: Array.isArray(read(RECEIVED_KEY)) ? read(RECEIVED_KEY) : [],
     deletedTrips: loadDeletedTrips(),
     myAvatar: loadMyAvatar(),
+    tasks: loadTasks(),
   };
 }
 
@@ -187,6 +199,18 @@ export function restoreExtras(x, mode = 'merge') {
     try { window.dispatchEvent(new Event('billkhata-received')); } catch { /* not in a browser */ }
   }
   if (x.paymentQr?.mode && (over || !loadPaymentQr().mode)) savePaymentQr(x.paymentQr);
+  // Tasks: replaced, or the backup's tasks and ticked days added to these.
+  if (x.tasks) {
+    const here = loadTasks();
+    const them = cleanTasks(x.tasks);
+    if (over) saveTasks(them);
+    else {
+      const tasks = [...here.tasks, ...them.tasks.filter((t) => !here.tasks.some((h) => h.id === t.id))];
+      const done = { ...them.done };
+      for (const [id, days] of Object.entries(here.done)) done[id] = [...new Set([...(done[id] || []), ...days])];
+      saveTasks({ tasks, done });
+    }
+  }
   // Your pixel face: from the backup when this device has none yet (or everything is replaced).
   const mine = loadMyAvatar();
   if (x.myAvatar && (over || (!mine.gender && !mine.look))) saveMyAvatar(x.myAvatar);

@@ -2,7 +2,7 @@
 // relevant, this month at a glance, where it went, and the latest bills.
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, ChevronRight, History, Luggage, Plus, ScanLine, Search,
+  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronRight, History, Luggage, Plus, ScanLine, Search,
   Landmark, SlidersHorizontal, Ticket, Trash, TriangleAlert, Trophy, Upload, UserRound, X, Zap,
 } from 'lucide-react';
 import { IRD_STATUS, PAYMENT, REGIONS } from '../lib/constants.js';
@@ -26,6 +26,8 @@ import { openWins, WinnerCheckModal } from '../components/Winners.jsx';
 import { moneyLookCount } from './Money.jsx';
 import { calculateTripSettlement, ongoingTrips, tripDay } from '../lib/trips.js';
 import { draftAge, loadScanDraft } from '../lib/scanDraft.js';
+import { toggleDay, weekOf } from '../lib/tasks.js';
+import { useTasks } from '../components/useTasks.js';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const HERO_BG = { backgroundImage: 'linear-gradient(180deg, rgba(245,189,82,0.13) 0%, rgba(245,189,82,0) 50%)' };
@@ -389,6 +391,43 @@ function DeskSearch() {
   );
 }
 
+/** Today's tasks (only with the task tracker on): one tap ticks today; this week's count beside it. */
+function TodayTasks() {
+  const { settings } = useStore();
+  const [state, update] = useTasks();
+  if (!settings.tasksOn) return null;
+  const today = todayAD();
+  return (
+    <Card className="p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[18px] font-semibold leading-6 text-ink">Today</h2>
+        <a href="#/tasks" className="text-[14px] font-medium text-brand hover:underline">{state.tasks.length ? 'All tasks' : 'Add a task'}</a>
+      </div>
+      {state.tasks.length ? (
+        <ul className="mt-2 divide-y divide-line">
+          {state.tasks.map((t) => {
+            const w = weekOf(state, t, today);
+            const done = w.days.find((d) => d.today)?.done;
+            return (
+              <li key={t.id} className="flex items-center gap-3 py-2.5">
+                <span className="min-w-0 flex-1">
+                  <span className={`block truncate text-[15px] font-semibold ${done ? 'text-ink-2' : 'text-ink'}`}>{t.name}</span>
+                  <span className={`t-caption block ${w.met ? 'text-leaf' : 'text-ink-3'}`}>{w.count} of {w.target} this week{w.met ? ' · done' : ''}</span>
+                </span>
+                <button type="button" aria-pressed={Boolean(done)} onClick={() => update((s) => toggleDay(s, t.id, today, today))}
+                  aria-label={`${t.name}: ${done ? 'done today, tap to undo' : 'tap when done today'}`}
+                  className={`tap flex size-11 shrink-0 items-center justify-center rounded-full border-2 ${done ? 'border-leaf bg-leaf text-white' : 'border-line-strong text-ink-3 hover:border-leaf hover:text-leaf'}`}>
+                  <Check className="size-5" strokeWidth={3} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p className="t-caption mt-1 text-ink-3">Add something you do some days a week, like teaching tuition, and tick it off here.</p>}
+    </Card>
+  );
+}
+
 /** A scan read but not saved (the phone closed the app while it was being checked): finish it. */
 function UnfinishedScan() {
   const [d, setD] = useState(null);
@@ -490,6 +529,7 @@ export default function Dashboard() {
         <div className="min-w-0 space-y-4">
           <UnfinishedScan />
           <BackupReminder />
+          <TodayTasks />
           {ongoingTrips(trips).slice(0, 2).map((t) => <TripNow key={t.id} trip={t} />)}
           <WalletHero />
           <LuckyStrip />

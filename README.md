@@ -594,6 +594,22 @@ Bills live only on this device, so the app guards them (`src/lib/storageSafety.j
   not from the app's state, and makes a normal backup file. A page file missing after an update
   reloads the app once (at most once a minute).
 
+## Task tracker (hidden until turned on)
+
+Settings → Appearance → **Task tracker** (off by default; while it's off there's no Home card or
+menu entry, and `#/tasks` just offers to turn it on). For things you do some days a week, like
+teaching tuition 5 days a week (`src/lib/tasks.js`, `src/views/Tasks.jsx`):
+
+- **A task**: a name and days a week (1–7, "Every day"). Weeks run Sunday to Saturday.
+- **Ticking**: each task shows this week as 7 days (Nepali day numbers); tap one to tick or untick it,
+  never a future day. Home has a **Today** card with one tap per task and "2 of 5 this week".
+- **Counts**: "3 of 5 this week" with a bar ("Done for this week" once met), days in this Nepali
+  month ("14 days in Mangsir"), and weeks in a row the target was met (this week counts once met;
+  one still going doesn't break the streak). **Calendar** shows a Nepali month to tick days you
+  forgot, with earlier months.
+- Edit (name, days a week) and delete (with Undo). Stored in `billkhata_tasks`, kept when the
+  tracker is turned off, and in backups (merge adds tasks and ticked days; overwrite replaces).
+
 ## When more than one person paid
 
 A bill paid by two or more people, equally or not (70 and 50), split among everyone

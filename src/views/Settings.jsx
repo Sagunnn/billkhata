@@ -137,6 +137,12 @@ function AppearanceSection() {
         <Toggle id="s-lucky" checked={settings.showLuckyDraw !== false} onChange={(showLuckyDraw) => setSettings({ ...settings, showLuckyDraw })}
           label="Lucky draw on Home" description="The strip that says how many cash bills are ready for the IRD draw, while a draw window is open." />
       </div>
+      <div className="mt-3">
+        {/* Out of sight unless wanted: no Home card or menu entry while it's off. */}
+        <Toggle id="s-tasks" checked={Boolean(settings.tasksOn)} onChange={(tasksOn) => setSettings({ ...settings, tasksOn })}
+          label="Task tracker" description="Things you do some days a week, like teaching tuition 5 days a week: tick them off on Home, see this week, this month and your streak. Off unless you want it." />
+        {settings.tasksOn && <a href="#/tasks" className="mt-1 inline-block pl-1 text-[14px] font-medium text-brand hover:underline">Open Tasks</a>}
+      </div>
     </Card>
   );
 }

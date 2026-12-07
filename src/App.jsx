@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
-  BookOpen, ChartColumn, House, Map, ScanLine, SlidersHorizontal, Users, Wallet, Zap,
+  BookOpen, ChartColumn, House, ListChecks, Map, ScanLine, SlidersHorizontal, Users, Wallet, Zap,
 } from 'lucide-react';
 import { useStore } from './store.jsx';
 import { ModalHost } from './components/Modals.jsx';
@@ -19,6 +19,7 @@ import Money, { moneyLookCount } from './views/Money.jsx';
 const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
 const Reports = lazy(() => import('./views/Reports.jsx'));
 const Settings = lazy(() => import('./views/Settings.jsx'));
+const Tasks = lazy(() => import('./views/Tasks.jsx'));
 const CouponImport = lazy(() => import('./views/CouponImport.jsx'));
 const loadSplit = () => import('./views/Split.jsx');
 const SplitHub = named(loadSplit, 'SplitHub');
@@ -38,6 +39,7 @@ const ROUTES = [
   { path: 'trips', label: 'Trips', icon: Map, view: TripsHub },
   { path: 'money', label: 'Money', icon: Wallet, view: Money, tab: true },
   { path: 'reports', label: 'Reports', icon: ChartColumn, view: Reports },
+  { path: 'tasks', label: 'Tasks', icon: ListChecks, view: Tasks, hidden: (s) => !s.tasksOn }, // turned on in Settings
   { path: 'settings', label: 'Settings', icon: SlidersHorizontal, view: Settings },
 ];
 // Old addresses keep working.
@@ -71,7 +73,7 @@ function useNavCounts() {
 }
 
 function Sidebar({ route }) {
-  const { openSheet } = useStore();
+  const { openSheet, settings } = useStore();
   const counts = useNavCounts();
   return (
     <aside className="fixed inset-y-0 left-0 hidden w-[248px] flex-col border-r border-line bg-surface px-4 py-5 md:flex">
@@ -85,7 +87,7 @@ function Sidebar({ route }) {
         </button>
       </div>
       <nav className="mt-5 space-y-0.5" aria-label="Main">
-        {ROUTES.filter((r) => r.path !== 'scan').map(({ path, label, icon: Icon }) => {
+        {ROUTES.filter((r) => r.path !== 'scan' && !r.hidden?.(settings)).map(({ path, label, icon: Icon }) => {
           const active = route === path;
           const count = counts[path];
           return (

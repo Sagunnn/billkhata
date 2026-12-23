@@ -2,13 +2,14 @@
 // Used on the Split page, in a split's People step and on Trips. Groups are optional: adding people
 // one by one works as before.
 import { useMemo, useState } from 'react';
-import { Beer, Check, Divide, Drumstick, Leaf, Luggage, Pencil, Plus, ScanLine, Trash, UserPlus, Users, X, Zap } from 'lucide-react';
+import { Beer, Check, Divide, Drumstick, Leaf, Luggage, Pencil, Plus, Popcorn, ScanLine, Trash, UserPlus, Users, X, Zap } from 'lucide-react';
 import { cleanGroup, groupId, removeGroup, setPendingGroup, tripMembersFromGroup, upsertGroup } from '../lib/groups.js';
 import { loadFriends, loadGroups, saveGroups } from '../lib/profile.js';
-import { makeTrip } from '../lib/trips.js';
+import { makeTrip, OUTING_IDEAS } from '../lib/trips.js';
+import { shortBS, todayAD } from '../lib/nepaliDate.js';
 import { useStore } from '../store.jsx';
 import { useToast } from './Toast.jsx';
-import { Button, Field, Modal } from './ui.jsx';
+import { Button, Field, Modal, Segmented } from './ui.jsx';
 import PixelAvatar, { AvatarButton, GenderButton } from './PixelAvatar.jsx';
 
 /** Saved groups, tidied, and a way to save the list. */
@@ -172,35 +173,55 @@ export function SplitWithGroupSheet({ group, onPickSaved, onClose }) {
   );
 }
 
-/* ---------- start a trip (with a group, or anyone) ---------- */
+/* ---------- start an outing or a trip (with a group, or anyone) ---------- */
 
-/** Name the trip and say who's coming: a group's people to start with, anyone added or removed. */
-export function StartTripSheet({ group = null, name: startName = '', onClose }) {
+/**
+ * Name it and say who's coming: a group's people to start with, anyone added or removed. `kind`:
+ * 'outing' (movies, dinner, a day out) or 'trip' (days away); switchable here.
+ */
+export function StartTripSheet({ group = null, name: startName = '', kind: startKind = 'trip', onClose }) {
   const { profile, saveTrip } = useStore();
   const toast = useToast();
   const [groups] = useGroups();
+  const [kind, setKind] = useState(startKind);
   const [name, setName] = useState(startName);
   const [people, setPeople] = useState(() => (group?.members || []).map((m) => ({ ...m })));
   const [draft, setDraft] = useState('');
+  const outing = kind === 'outing';
   const coming = draft.trim() && !people.some((p) => key(p.name) === key(draft)) ? [...people, { name: draft.trim(), diet: 'non-veg', alcohol: false }] : people;
   async function start() {
-    const trip = makeTrip({ name: name.trim() || (group ? `${group.name} trip` : 'New trip'), profile });
+    // An outing without a name: "Outing · 8 Poush", so past ones are easy to tell apart.
+    const fallback = outing ? `${group ? group.name : 'Outing'} · ${shortBS(todayAD())}` : group ? `${group.name} trip` : 'New trip';
+    const trip = makeTrip({ name: name.trim() || fallback, profile, kind });
     trip.members = [...trip.members, ...tripMembersFromGroup({ members: coming }, { existing: trip.members })];
     const t = await saveTrip(trip);
-    toast(`${t.name} started with ${t.members.length} ${t.members.length === 1 ? 'person' : 'people'}.`);
+    toast(`${t.name} started with ${t.members.length} ${t.members.length === 1 ? 'person' : 'people'}.${outing ? ' Add bills as they come; settle up before you head home.' : ''}`);
     onClose();
     window.location.hash = `#/trip/${encodeURIComponent(t.id)}`;
   }
+  const title = outing ? (group ? `Going out with ${group.name}` : 'Going out') : (group ? `Trip with ${group.name}` : 'Start a trip');
   return (
-    <Modal open keepFooter size="md" onClose={onClose} title={group ? `Trip with ${group.name}` : 'Start a trip'} subtitle="Who's coming? Add or remove anyone"
-      footer={<Button variant="primary" size="lg" icon={Luggage} className="w-full" onClick={start}>Start trip with {coming.length + 1} {coming.length ? 'people' : 'person'}</Button>}>
+    <Modal open keepFooter size="md" onClose={onClose} title={title} subtitle="Who's coming? Add or remove anyone"
+      footer={<Button variant="primary" size="lg" icon={outing ? Popcorn : Luggage} className="w-full" onClick={start}>Start {outing ? 'outing' : 'trip'} with {coming.length + 1} {coming.length ? 'people' : 'person'}</Button>}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); start(); }}>
-        <Field label="Trip name" htmlFor="st-trip">
-          <input id="st-trip" className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder={group ? `${group.name} trip, Nagarkot weekend…` : 'Nagarkot weekend, Pokhara trek…'} autoComplete="off" autoFocus={!group && !startName} />
+        <Segmented value={kind} onChange={setKind} className="w-full"
+          options={[{ value: 'outing', label: 'Going out', icon: Popcorn }, { value: 'trip', label: 'Trip', icon: Luggage }]} />
+        <Field label={outing ? 'What is it?' : 'Trip name'} htmlFor="st-trip">
+          <input id="st-trip" className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)}
+            placeholder={outing ? 'Movies at QFX, dinner at Thamel…' : group ? `${group.name} trip, Nagarkot weekend…` : 'Nagarkot weekend, Pokhara trek…'} autoComplete="off" autoFocus={!group && !startName} />
+          {outing && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {OUTING_IDEAS.map((idea) => <button key={idea} type="button" aria-pressed={name === idea} className="chip tap h-8 text-[13px]" onClick={() => setName(idea)}>{idea}</button>)}
+            </div>
+          )}
         </Field>
         <PeopleEditor label="Coming" members={people} onChange={setPeople} draft={draft} setDraft={setDraft}
           more={group ? group.members : []} groups={groups.filter((g) => !group || groupId(g) !== groupId(group))} />
-        <p className="t-caption text-ink-3">You can still add or remove people on the trip page. Someone joining late or leaving early: mark them Not here there, and new expenses leave them out.</p>
+        <p className="t-caption text-ink-3">
+          {outing
+            ? 'Add each bill as it comes (tickets, popcorn, dinner), whoever paid it. Settle up in as few payments as possible before you head home.'
+            : 'You can still add or remove people on the trip page. Someone joining late or leaving early: mark them Not here there, and new expenses leave them out.'}
+        </p>
         <button type="submit" className="sr-only" aria-hidden="true" tabIndex={-1}>Start</button>
       </form>
     </Modal>
@@ -237,9 +258,10 @@ export function GroupsCard({ onPickSaved }) {
                 </span>
                 <button type="button" onClick={() => setEditing(g)} className="tap -mr-2 -mt-1 rounded-full p-2 text-ink-3 hover:bg-sunken hover:text-ink" aria-label={`Edit group ${g.name}`}><Pencil className="size-4" /></button>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button size="sm" icon={Divide} onClick={() => setSplitting(g)}>Split a bill</Button>
-                <Button size="sm" icon={Luggage} onClick={() => setTripping(g)}>Start a trip</Button>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <Button size="sm" icon={Divide} className="px-2" onClick={() => setSplitting(g)}>Split</Button>
+                <Button size="sm" icon={Popcorn} className="px-2" onClick={() => setTripping({ group: g, kind: 'outing' })}>Go out</Button>
+                <Button size="sm" icon={Luggage} className="px-2" onClick={() => setTripping({ group: g, kind: 'trip' })}>Trip</Button>
               </div>
             </li>
           ))}
@@ -249,14 +271,14 @@ export function GroupsCard({ onPickSaved }) {
           <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-navy-soft text-navy"><Users className="size-5" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold text-ink">Make a group of friends</span>
-            <span className="t-caption block text-ink-3">Save them once, then split a bill or start a trip in one tap. Or keep adding people one by one.</span>
+            <span className="t-caption block text-ink-3">Save them once, then split a bill, go out or start a trip in one tap. Or keep adding people one by one.</span>
           </span>
           <Plus className="size-5 shrink-0 text-ink-3" />
         </button>
       )}
       {editing && <GroupSheet group={editing.id ? editing : null} groups={groups} onSave={saveList} onClose={() => setEditing(null)} />}
       {splitting && <SplitWithGroupSheet group={splitting} onPickSaved={onPickSaved} onClose={() => setSplitting(null)} />}
-      {tripping && <StartTripSheet group={tripping} onClose={() => setTripping(null)} />}
+      {tripping && <StartTripSheet group={tripping.group} kind={tripping.kind} onClose={() => setTripping(null)} />}
     </section>
   );
 }

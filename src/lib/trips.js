@@ -62,10 +62,24 @@ export function makeTripMember({ id, name = '', isVeg = false, drinks = true, pa
   };
 }
 
-export function makeTrip({ name = 'New trip', profile } = {}) {
+/**
+ * A trip (days away) or an outing (movies, dinner, a day out): the same tab of many bills and many
+ * payers, settled the same way; only the words differ. `kind: 'outing'` marks an outing.
+ */
+export function makeTrip({ name = 'New trip', profile, kind = 'trip' } = {}) {
   const me = makeTripMember({ id: 'me', name: (profile?.fullName || '').trim() || 'Me', isMe: true });
-  return { id: tripId('trip-'), name: String(name).trim() || 'New trip', createdAt: new Date().toISOString(), status: 'active', members: [me], entries: [], paidTransfers: {} };
+  return {
+    id: tripId('trip-'), name: String(name).trim() || (kind === 'outing' ? 'Outing' : 'New trip'), createdAt: new Date().toISOString(), status: 'active',
+    ...(kind === 'outing' ? { kind: 'outing' } : {}), members: [me], entries: [], paidTransfers: {},
+  };
 }
+
+/** 'outing' or 'trip', for the words on screen ("End outing", "Outing: Movies (my share)"). */
+export const tripWord = (t) => (t?.kind === 'outing' ? 'outing' : 'trip');
+export const TripWord = (t) => (t?.kind === 'outing' ? 'Outing' : 'Trip');
+
+/** Quick names for an outing. */
+export const OUTING_IDEAS = ['Movies', 'Dinner', 'Lunch', 'Cafe', 'Party', 'Futsal', 'Day out', 'Shopping'];
 
 export function makeTripItem({ id, name = '', amount = 0, category, assignedMemberIds, vegOnly = false } = {}, members = []) {
   const cat = TRIP_CATEGORIES.includes(category) ? category : classifyTripItem(name);

@@ -594,6 +594,18 @@ Bills live only on this device, so the app guards them (`src/lib/storageSafety.j
   not from the app's state, and makes a normal backup file. A page file missing after an update
   reloads the app once (at most once a minute).
 
+## Going out (movies, dinner, a day out)
+
+Between one bill (a split) and a trip (days away): an evening where tickets, popcorn and dinner are
+each paid by someone different. **Going out** on the Split page, on a group card ("Go out"), or on
+Trips & outings starts one; the sheet switches between Going out and Trip. It is a trip with
+`kind: 'outing'` (`makeTrip`, `tripWord` in trips.js), so it has everything a trip has: quick
+expenses and scanned bills, several payers, who had what, settle up in the fewest payments, send to
+friends, PDF. Only the words change ("End outing", "Outing: Movies (my share)", "No bill: tickets,
+popcorn, a round of drinks…"), with quick names (Movies, Dinner, Lunch, Cafe, Party, Futsal, Day
+out, Shopping); an outing left unnamed is called "Outing · 8 Poush". Home shows "Out · Movies ·
+Today", and from the next day "Since 8 Poush · settle up?".
+
 ## Task tracker (hidden until turned on)
 
 Settings → Appearance → **Task tracker** (off by default; while it's off there's no Home card or

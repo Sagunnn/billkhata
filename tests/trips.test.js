@@ -132,3 +132,12 @@ test('soft drinks go to everyone on the trip, alcohol only to drinkers', () => {
   const asha = s.members.find((m) => m.memberId === 'a');
   assert.deepEqual([asha.breakdown.soft, asha.breakdown.drink, asha.totalConsumed], [100, 0, 100]);
 });
+
+test('an outing is a trip with outing words', async () => {
+  const { makeTrip: mk, tripWord, TripWord, OUTING_IDEAS } = await import('../src/lib/trips.js');
+  const o = mk({ name: '', profile: { fullName: 'Ram' }, kind: 'outing' });
+  assert.deepEqual([o.kind, o.name, tripWord(o), TripWord(o)], ['outing', 'Outing', 'outing', 'Outing']);
+  const t = mk({ name: 'Nagarkot' });
+  assert.deepEqual([t.kind, tripWord(t)], [undefined, 'trip']);
+  assert.ok(OUTING_IDEAS.includes('Movies'));
+});

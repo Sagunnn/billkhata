@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight, Banknote, Beer, Check, ChevronLeft, Crown, ScanLine, ChevronRight, ClipboardPaste, Copy, Divide, Drumstick, HandCoins, ImageUp, Leaf,
   LoaderCircle, Minus, Pencil, Plus, Luggage, QrCode, ReceiptText, RotateCcw, ScanText, ShieldAlert, Split as SplitIcon, Trash, Utensils,
-  Smartphone, Users, UsersRound, Wine, X, Zap, FileUp, Send,
+  Popcorn, Smartphone, Users, UsersRound, Wine, X, Zap, FileUp, Send,
 } from 'lucide-react';
 import { CATEGORIES } from '../lib/constants.js';
 import { money, downloadBlob } from '../lib/format.js';
 import { formatAD, formatBS, shortBS, todayAD } from '../lib/nepaliDate.js';
 import { forgetFriend, loadFriends, loadPaymentQr, rememberFriends } from '../lib/profile.js';
 import { clearPendingGroup, groupMembersFrom, peekPendingGroup, splitMembersFromGroup } from '../lib/groups.js';
-import { GroupSheet, GroupsCard, useGroups } from '../components/Groups.jsx';
+import { GroupSheet, GroupsCard, StartTripSheet, useGroups } from '../components/Groups.jsx';
 import PassAround from '../components/PassAround.jsx';
 import PaidByEditor from '../components/PaidBy.jsx';
 import { hasPhoto } from '../lib/expense.js';
@@ -44,6 +44,7 @@ function TagChip({ tag }) {
 
 export function SplitHub() {
   const { expenses, profile, openSheet } = useStore();
+  const [goingOut, setGoingOut] = useState(false);
   const qr = usePaymentQr();
   const splits = expenses.filter((e) => e.split).sort((a, b) => (b.split.updatedAt || '').localeCompare(a.split.updatedAt || ''));
   const food = CATEGORIES[0];
@@ -56,7 +57,7 @@ export function SplitHub() {
     <div className="space-y-5">
       <div>
         <h1 className="t-h-l text-ink">Split</h1>
-        <p className="t-label mt-1 text-ink-2">Share a bill between friends, or keep a whole trip’s bills and settle up.</p>
+        <p className="t-label mt-1 text-ink-2">Share one bill, or every bill of a night out or a trip, and settle up.</p>
       </div>
       <a href="#/scan?split" className="tap flex items-center gap-3 rounded-2xl bg-brand p-4 text-on-brand shadow-sm hover:bg-brand-dark">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-[rgba(255,255,255,0.18)]"><ScanLine className="size-6" /></span>
@@ -66,7 +67,7 @@ export function SplitHub() {
         </span>
         <ChevronRight className="size-5 shrink-0" />
       </a>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <a href="#split-pick" onClick={(ev) => { ev.preventDefault(); document.getElementById('split-pick')?.scrollIntoView({ behavior: 'smooth' }); }} className="card flex flex-col gap-2 rounded-2xl p-4 hover:border-line-strong">
           <span className="flex size-10 items-center justify-center rounded-[12px] bg-brand-soft text-brand"><Divide className="size-5" /></span>
           <span className="text-[15px] font-semibold text-ink">Split a saved bill</span>
@@ -77,15 +78,19 @@ export function SplitHub() {
           <span className="text-[15px] font-semibold text-ink">Quick expense</span>
           <span className="t-caption text-ink-3">No bill: a taxi, snacks you paid for friends</span>
         </button>
-        <a href="#/trips" className="card col-span-2 flex items-center gap-3 rounded-2xl p-4 hover:border-line-strong sm:col-span-1 sm:flex-col sm:items-start sm:gap-2">
+        {/* Out with friends tonight (movies, dinner): many small bills, many payers, settled before home. */}
+        <button type="button" onClick={() => setGoingOut(true)} className="card flex flex-col gap-2 rounded-2xl p-4 text-left hover:border-line-strong">
+          <span className="flex size-10 items-center justify-center rounded-[12px] bg-navy-soft text-navy"><Popcorn className="size-5" /></span>
+          <span className="text-[15px] font-semibold text-ink">Going out</span>
+          <span className="t-caption text-ink-3">Movies, dinner, a day out: everyone pays something</span>
+        </button>
+        <a href="#/trips" className="card flex flex-col gap-2 rounded-2xl p-4 hover:border-line-strong">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-marigold-soft text-marigold-ink"><Luggage className="size-5" /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold text-ink">Start a trip</span>
-            <span className="t-caption block text-ink-3">Many bills, many payers, fewest payments to settle</span>
-          </span>
-          <ChevronRight className="size-5 shrink-0 text-ink-3 sm:hidden" />
+          <span className="text-[15px] font-semibold text-ink">Start a trip</span>
+          <span className="t-caption text-ink-3">Days away: many bills, many payers</span>
         </a>
       </div>
+      {goingOut && <StartTripSheet kind="outing" onClose={() => setGoingOut(false)} />}
       <GroupsCard onPickSaved={() => document.getElementById('split-pick')?.scrollIntoView({ behavior: 'smooth' })} />
       <button type="button" onClick={() => openSheet('receive')} className="t-label flex w-full items-center justify-center gap-2 rounded-[14px] border border-dashed border-line-strong py-3 font-medium text-ink-2 hover:bg-sunken">
         <FileUp className="size-4" />Open a file from a friend

@@ -2,7 +2,7 @@
 // relevant, this month at a glance, where it went, and the latest bills.
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronRight, History, Luggage, Plus, ScanLine, Search,
+  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronRight, History, Luggage, Plus, Popcorn, ScanLine, Search,
   Landmark, SlidersHorizontal, Ticket, Trash, TriangleAlert, Trophy, Upload, UserRound, X, Zap,
 } from 'lucide-react';
 import { IRD_STATUS, PAYMENT, REGIONS } from '../lib/constants.js';
@@ -142,14 +142,16 @@ function TripNow({ trip }) {
   const s = useMemo(() => calculateTripSettlement(trip), [trip]);
   const mine = s.members.find((m) => m.isMe);
   const href = `#/trip/${encodeURIComponent(trip.id)}`;
+  const outing = trip.kind === 'outing';
+  const day = tripDay(trip);
   return (
     <section className="rounded-2xl border border-marigold/40 bg-marigold-soft p-4">
       <a href={href} className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-marigold text-[#2b1a00]"><Luggage className="size-5" /></span>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-marigold text-[#2b1a00]">{outing ? <Popcorn className="size-5" /> : <Luggage className="size-5" />}</span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold text-ink">On a trip · {trip.name}</span>
+          <span className="block truncate text-[15px] font-semibold text-ink">{outing ? 'Out' : 'On a trip'} · {trip.name}</span>
           <span className="t-caption num block truncate text-ink-2">
-            Day {tripDay(trip)} · {trip.members.length} {trip.members.length === 1 ? 'person' : 'people'} · {money(s.total, profile.region)} so far{mine && mine.totalConsumed ? ` · your part ${money(mine.totalConsumed, profile.region)}` : ''}
+            {outing ? (day > 1 ? `Since ${shortBS(trip.createdAt?.slice(0, 10) || todayAD())} · settle up?` : 'Today') : `Day ${day}`} · {trip.members.length} {trip.members.length === 1 ? 'person' : 'people'} · {money(s.total, profile.region)} so far{mine && mine.totalConsumed ? ` · your part ${money(mine.totalConsumed, profile.region)}` : ''}
           </span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-ink-2" />

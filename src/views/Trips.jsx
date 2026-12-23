@@ -3,7 +3,7 @@
 // and a settlement with as few transfers as possible. Everything stays on this device.
 import { useMemo, useState } from 'react';
 import {
-  ArrowRight, Beer, Camera, CupSoda, CircleCheck, Drumstick, FileDown, FileUp, Flag, Send, ImagePlus, Leaf, ListPlus, LoaderCircle, Luggage,
+  ArrowRight, Beer, Camera, CupSoda, Popcorn, CircleCheck, Drumstick, FileDown, FileUp, Flag, Send, ImagePlus, Leaf, ListPlus, LoaderCircle, Luggage,
   NotebookPen, Pencil, Plus, QrCode, Receipt, RotateCcw, ScanLine, ScanText, Trash, UserPlus, Users, UsersRound, Zap,
 } from 'lucide-react';
 import { PAYMENT, PAYMENT_METHODS, REGIONS } from '../lib/constants.js';
@@ -14,7 +14,7 @@ import { adToBs, formatAD, formatBS, todayAD } from '../lib/nepaliDate.js';
 import { decodeQrFromImage, qrKind, qrPayee } from '../lib/qr.js';
 import {
   calculateTripSettlement, classifyTripItem, entryFromExpense, entryPayers, entryShares, getDefaultAssignedMembers, hereMembers, makeEntry, makeTripItem,
-  makeTripMember, quickTripEntry, TRIP_CATEGORIES, TRIP_CATEGORY_LABELS, transferKey, tripStatus,
+  makeTripMember, quickTripEntry, TRIP_CATEGORIES, TRIP_CATEGORY_LABELS, transferKey, tripStatus, tripWord, TripWord,
 } from '../lib/trips.js';
 import { useStore } from '../store.jsx';
 import { crossReferenceBill } from '../lib/dedupe.js';
@@ -60,11 +60,12 @@ export function TripsHub() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Trip Khata" subtitle="Group trips with many payers: scanned bills and cash with no bill, split by who ate and drank what, settled in as few payments as possible." />
+      <PageHeader title="Trips & outings" subtitle="A trip away, or movies and dinner tonight: many bills, many payers, split by who had what and settled in as few payments as possible." />
       <Card className="p-4">
         <form onSubmit={create} className="flex flex-wrap gap-2">
           <input className="input min-w-[200px] flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="Trip name, e.g. Nagarkot Weekend" aria-label="Trip name" />
           <Button type="submit" variant="primary" icon={Plus}>Start a trip</Button>
+          <Button icon={Popcorn} onClick={() => setWithGroup({ group: null, name, kind: 'outing' })}>Going out</Button>
         </form>
         {groups.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -72,7 +73,7 @@ export function TripsHub() {
             {groups.map((g) => <button key={g.name} type="button" className="chip tap h-8 text-[13px]" onClick={() => setWithGroup({ group: g, name })}><Users className="size-3.5" />{g.name} · {g.members.length + 1}</button>)}
           </div>
         )}
-        {withGroup && <StartTripSheet group={withGroup.group} name={withGroup.name} onClose={() => setWithGroup(null)} />}
+        {withGroup && <StartTripSheet group={withGroup.group} name={withGroup.name} kind={withGroup.kind || 'trip'} onClose={() => setWithGroup(null)} />}
       </Card>
       <button type="button" onClick={() => openSheet('receive')} className="card flex w-full items-center gap-3 rounded-2xl p-4 text-left hover:border-line-strong">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-navy-soft text-navy"><FileUp className="size-5" /></span>
@@ -91,7 +92,7 @@ export function TripsHub() {
               return (
                 <li key={t.id}>
                   <a href={`#/trip/${encodeURIComponent(t.id)}`} className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-slate-50">
-                    <Luggage className="size-5 text-slate-400" />
+                    {t.kind === 'outing' ? <Popcorn className="size-5 text-slate-400" aria-label="Outing" /> : <Luggage className="size-5 text-slate-400" aria-label="Trip" />}
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold">{t.name} <TripBadge status={tripStatus(t)} /></div>
                       <div className="text-xs text-slate-500">{t.members.length} people · {t.entries.length} expenses · {money(s.total, profile.region)}</div>
@@ -574,12 +575,12 @@ function EndTripSheet({ trip, share, region, onClose, onEnd }) {
   const [logShare, setLogShare] = useState(share > 0);
   return (
     <Modal open size="md" title={`End ${trip.name}?`} subtitle="No more expenses expected: time to settle up" onClose={onClose}
-      footer={<><Button variant="ghost" onClick={onClose}>Not yet</Button><Button variant="primary" icon={Flag} onClick={() => onEnd(logShare)}>End trip</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Not yet</Button><Button variant="primary" icon={Flag} onClick={() => onEnd(logShare)}>End {tripWord(trip)}</Button></>}>
       <div className="space-y-4">
-        <p className="t-body text-ink-2">Home stops showing this trip. You can still add or fix expenses here, and reopen it any time.</p>
+        <p className="t-body text-ink-2">Home stops showing this {tripWord(trip)}. You can still add or fix expenses here, and reopen it any time.</p>
         {share > 0 && (
           <Toggle id="end-share" checked={logShare} onChange={setLogShare} label={`Add my share (${money(share, region)}) to my ledger`}
-            description="Your real spending on the trip. Bills you paid stay in the ledger for the IRD draw but aren't counted twice." />
+            description={`Your real spending on the ${tripWord(trip)}. Bills you paid stay in the ledger for the IRD draw but aren't counted twice.`} />
         )}
       </div>
     </Modal>
@@ -619,7 +620,7 @@ export function TripQuickSheet({ tripId: id, onClose }) {
   }
   const pill = (on) => `tap rounded-full px-3 py-1.5 text-[14px] font-medium ring-1 ring-inset ${on ? 'bg-ink text-ink-inverse ring-ink' : 'bg-surface text-ink-2 ring-line-strong'}`;
   return (
-    <Modal open keepFooter size="md" title={`Add to ${trip.name}`} subtitle={count ? `${count} added · no bill needed` : 'No bill: a taxi, petrol, snacks…'} onClose={onClose}
+    <Modal open keepFooter size="md" title={`Add to ${trip.name}`} subtitle={count ? `${count} added · no bill needed` : trip.kind === 'outing' ? 'No bill: tickets, popcorn, a round of drinks…' : 'No bill: a taxi, petrol, snacks…'} onClose={onClose}
       footer={(
         <div className="w-full">
           <Button variant="primary" size="lg" icon={Plus} className="w-full" onClick={() => save(false)}>Add {amount ? `${money(Number(amount), profile.region)} ` : ''}to the trip</Button>
@@ -724,7 +725,7 @@ export function TripView({ tripId: id }) {
   }
 
   async function removeEntry(entry) {
-    if (!window.confirm(`Remove “${entry.title}” from the trip?${entry.linkedExpenseId ? ' The bill stays in your ledger.' : ''}`)) return;
+    if (!window.confirm(`Remove “${entry.title}” from the ${tripWord(trip)}?${entry.linkedExpenseId ? ' The bill stays in your ledger.' : ''}`)) return;
     const linked = entry.linkedExpenseId && expenses.find((x) => x.id === entry.linkedExpenseId);
     if (linked) { const { excludeFromSpend: _x, tripId: _t, ...plain } = linked; await saveExpense(plain); }
     await update({ ...trip, entries: trip.entries.filter((e) => e.id !== entry.id) });
@@ -747,7 +748,7 @@ export function TripView({ tripId: id }) {
     const existing = expenses.find((x) => x.id === id);
     await saveExpense({
       ...(existing || { id, createdAt: new Date().toISOString(), irdCoupon: '', receiptImage: null }),
-      merchantName: `Trip: ${trip.name} (my share)`,
+      merchantName: `${TripWord(trip)}: ${trip.name} (my share)`,
       totalAmount: mine.totalConsumed,
       billDateAD: dates.at(-1) || todayAD(),
       billDateBS: adToBs(dates.at(-1) || todayAD()) || '',
@@ -760,7 +761,7 @@ export function TripView({ tripId: id }) {
       notes: `Veg ${b.veg} · Non-veg ${b.nonVeg} · Soft drinks ${b.soft || 0} · Alcohol ${b.drink} · Shared ${b.shared} · Tax/SC ${b.tax}`,
       tripShareOf: trip.id,
     });
-    toast(existing ? 'Your trip share in the ledger is updated.' : `Logged ${money(mine.totalConsumed, region)} as your trip share.`);
+    toast(existing ? `Your ${tripWord(trip)} share in the ledger is updated.` : `Logged ${money(mine.totalConsumed, region)} as your ${tripWord(trip)} share.`);
   }
 
   async function pdf() {
@@ -777,7 +778,7 @@ export function TripView({ tripId: id }) {
   }
 
   async function removeTrip() {
-    if (!window.confirm(`Delete the trip “${trip.name}”? Bills from it stay in your ledger.`)) return;
+    if (!window.confirm(`Delete the ${tripWord(trip)} “${trip.name}”? Bills from it stay in your ledger.`)) return;
     for (const e of trip.entries) {
       const linked = e.linkedExpenseId && expenses.find((x) => x.id === e.linkedExpenseId);
       if (linked) { const { excludeFromSpend: _x, tripId: _t, ...plain } = linked; await saveExpense(plain); }
@@ -800,11 +801,11 @@ export function TripView({ tripId: id }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {status === 'active' && <Button icon={Flag} onClick={() => setEnding(true)}>End trip</Button>}
-          {status === 'ended' && <Button variant="ghost" icon={RotateCcw} onClick={() => { update({ ...trip, status: 'active', endedAt: '' }); toast('Trip reopened: it’s on Home again.'); }}>Reopen</Button>}
+          {status === 'active' && <Button icon={Flag} onClick={() => setEnding(true)}>End {tripWord(trip)}</Button>}
+          {status === 'ended' && <Button variant="ghost" icon={RotateCcw} onClick={() => { update({ ...trip, status: 'active', endedAt: '' }); toast(`${TripWord(trip)} reopened: it’s on Home again.`); }}>Reopen</Button>}
           {status !== 'active' && <Button variant={status === 'settled' ? 'outline' : 'ghost'} icon={CircleCheck} onClick={() => update({ ...trip, status: status === 'settled' ? 'ended' : 'settled' })}>{status === 'settled' ? 'Settled ✓' : 'Mark settled'}</Button>}
           <Button icon={Send} onClick={() => openSheet('sendTrip', { tripId: trip.id })}>Send to friends</Button>
-          <Button icon={busy ? LoaderCircle : FileDown} disabled={busy || !trip.entries.length} onClick={pdf}>Trip PDF</Button>
+          <Button icon={busy ? LoaderCircle : FileDown} disabled={busy || !trip.entries.length} onClick={pdf}>{TripWord(trip)} PDF</Button>
           <Button variant="ghost" icon={Trash} onClick={removeTrip}>Delete</Button>
         </div>
       </div>
@@ -851,8 +852,8 @@ export function TripView({ tripId: id }) {
           <Settlement trip={trip} settlement={settlement} update={update} myQr={myQr} region={region} />
           {myRow && trip.entries.length > 0 && (
             <Card className="p-4 text-sm">
-              <p>Your real trip spend is <b className="num">{money(myRow.totalConsumed, region)}</b>. Bills you paid stay in the IRD tracker but don’t count as spending.</p>
-              <Button variant="dark" icon={NotebookPen} className="mt-3" onClick={logMyShare}>{shareLogged ? 'Update my trip share in the ledger' : 'Log My Final Trip Share to Personal Ledger'}</Button>
+              <p>Your real {tripWord(trip)} spend is <b className="num">{money(myRow.totalConsumed, region)}</b>. Bills you paid stay in the IRD tracker but don’t count as spending.</p>
+              <Button variant="dark" icon={NotebookPen} className="mt-3" onClick={logMyShare}>{shareLogged ? `Update my ${tripWord(trip)} share in the ledger` : `Log my ${tripWord(trip)} share to my ledger`}</Button>
               {shareLogged && Math.abs(shareLogged.totalAmount - myRow.totalConsumed) >= 0.01 && <p className="mt-2 text-xs font-semibold text-amber-900">The ledger shows {money(shareLogged.totalAmount, region)}; update it to match.</p>}
             </Card>
           )}
@@ -865,7 +866,7 @@ export function TripView({ tripId: id }) {
             await update({ ...trip, status: 'ended', endedAt: new Date().toISOString() });
             if (logShare) await logMyShare();
             setEnding(false);
-            toast(settlement.transfers.length ? 'Trip ended. Settle up below.' : 'Trip ended.');
+            toast(settlement.transfers.length ? `${TripWord(trip)} ended. Settle up below.` : `${TripWord(trip)} ended.`);
           }} />
       )}
       {editing && <EntryModal trip={trip} entry={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSave={saveEntry} />}

@@ -753,12 +753,12 @@ function ShareBar({ split, result, payerInfo, expense }) {
   const { profile } = useStore();
   const [busy, setBusy] = useState(false);
   const payer = { name: payerInfo?.payerName || result.members.find((m) => m.isPayer)?.name || '', qrText: payerInfo?.text || '', qrImage: payerInfo?.image || '', qrLabel: payerInfo?.label || '' };
-  const fileName = `split_${(split.title || 'bill').replace(/[^\wऀ-ॿ]+/g, '_').slice(0, 30)}_${split.dateAD || ''}.png`;
+  const fileName = `split_${(split.title || 'bill').replace(/[^\wऀ-ॿ]+/g, '_').slice(0, 30)}_${split.dateAD || ''}.jpg`;
   async function sendImage() {
     setBusy(true);
     try {
       const blob = await drawSplitSummary({ split, result, payer });
-      const file = new File([blob], fileName, { type: 'image/png' });
+      const file = new File([blob], fileName, { type: 'image/jpeg' });
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: `${split.title} split` });
       else { downloadBlob(blob, fileName); toast('Summary image downloaded. Send it to the group.'); }
     } catch (e) {

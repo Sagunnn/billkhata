@@ -1,4 +1,4 @@
-// "Download Split Summary Image": one PNG with everyone's share and the payer's QR,
+// "Send summary image": one JPEG with everyone's share and the payer's QR,
 // sized for chat apps (Viber, WhatsApp, Messenger). Drawn with canvas; nothing is uploaded.
 import { qrDataUrl, loadImage } from './qr.js';
 import { formatAD, formatBS } from './nepaliDate.js';
@@ -26,7 +26,7 @@ function blockHeight(m) {
 }
 
 /**
- * @returns {Promise<Blob>} PNG
+ * @returns {Promise<Blob>} JPEG
  */
 export async function drawSplitSummary({ split, result, payer = {} }) {
   const people = result.members.filter((r) => !r.out);
@@ -161,5 +161,5 @@ export async function drawSplitSummary({ split, result, payer = {} }) {
   g.fillStyle = MUTED;
   g.font = `400 22px ${FONT}`;
   g.fillText('Made with BillKhata · expense.sagunpradhan.com.np', PAD, H - 36);
-  return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+  return new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.92)); // JPEG: what chat apps and Instagram expect
 }

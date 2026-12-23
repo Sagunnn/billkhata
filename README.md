@@ -606,6 +606,15 @@ popcorn, a round of drinks…"), with quick names (Movies, Dinner, Lunch, Cafe, 
 out, Shopping); an outing left unnamed is called "Outing · 8 Poush". Home shows "Out · Movies ·
 Today", and from the next day "Since 8 Poush · settle up?".
 
+## A picture for the group chat
+
+**Share picture** on a trip or outing (`src/lib/tripImage.js`) draws one JPEG for WhatsApp, Viber,
+Messenger or Instagram: the name, dates (BS), people, bills and total; **Who pays whom** first, each
+payment with both people's pixel faces (paid ones marked ✓ paid); then everyone's paid / share and
+"gets" / "owes"; then the bills (who paid each; first 8, "and N more"). It opens the phone's share
+sheet, or downloads where there is none. A split's **Send summary image** is a JPEG too now. Drawn
+on the phone; nothing is uploaded.
+
 ## Task tracker (hidden until turned on)
 
 Settings → Appearance → **Task tracker** (off by default; while it's off there's no Home card or

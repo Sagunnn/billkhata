@@ -3,7 +3,7 @@
 // and a settlement with as few transfers as possible. Everything stays on this device.
 import { useMemo, useState } from 'react';
 import {
-  ArrowRight, Beer, Camera, CupSoda, Popcorn, CircleCheck, Drumstick, FileDown, FileUp, Flag, Send, ImagePlus, Leaf, ListPlus, LoaderCircle, Luggage,
+  ArrowRight, Beer, Camera, CupSoda, ImageUp, Popcorn, CircleCheck, Drumstick, FileDown, FileUp, Flag, Send, ImagePlus, Leaf, ListPlus, LoaderCircle, Luggage,
   NotebookPen, Pencil, Plus, QrCode, Receipt, RotateCcw, ScanLine, ScanText, Trash, UserPlus, Users, UsersRound, Zap,
 } from 'lucide-react';
 import { PAYMENT, PAYMENT_METHODS, REGIONS } from '../lib/constants.js';
@@ -764,6 +764,22 @@ export function TripView({ tripId: id }) {
     toast(existing ? `Your ${tripWord(trip)} share in the ledger is updated.` : `Logged ${money(mine.totalConsumed, region)} as your ${tripWord(trip)} share.`);
   }
 
+  /** The summary as a JPEG for the group chat: the share sheet, or a download where there's none. */
+  async function sharePicture() {
+    setBusy(true);
+    try {
+      const { drawTripSummary, tripImageName } = await import('../lib/tripImage.js');
+      const blob = await drawTripSummary({ trip, settlement });
+      const file = new File([blob], tripImageName(trip), { type: 'image/jpeg' });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: trip.name });
+      else { downloadBlob(blob, tripImageName(trip)); toast('Picture downloaded. Send it to the group.'); }
+    } catch (e) {
+      if (e.name !== 'AbortError') toast(`Couldn’t make the picture: ${e.message}`, 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function pdf() {
     setBusy(true);
     try {
@@ -804,6 +820,7 @@ export function TripView({ tripId: id }) {
           {status === 'active' && <Button icon={Flag} onClick={() => setEnding(true)}>End {tripWord(trip)}</Button>}
           {status === 'ended' && <Button variant="ghost" icon={RotateCcw} onClick={() => { update({ ...trip, status: 'active', endedAt: '' }); toast(`${TripWord(trip)} reopened: it’s on Home again.`); }}>Reopen</Button>}
           {status !== 'active' && <Button variant={status === 'settled' ? 'outline' : 'ghost'} icon={CircleCheck} onClick={() => update({ ...trip, status: status === 'settled' ? 'ended' : 'settled' })}>{status === 'settled' ? 'Settled ✓' : 'Mark settled'}</Button>}
+          <Button variant="primary" icon={busy ? LoaderCircle : ImageUp} disabled={busy || !trip.entries.length} onClick={sharePicture}>Share picture</Button>
           <Button icon={Send} onClick={() => openSheet('sendTrip', { tripId: trip.id })}>Send to friends</Button>
           <Button icon={busy ? LoaderCircle : FileDown} disabled={busy || !trip.entries.length} onClick={pdf}>{TripWord(trip)} PDF</Button>
           <Button variant="ghost" icon={Trash} onClick={removeTrip}>Delete</Button>

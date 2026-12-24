@@ -628,8 +628,23 @@ teaching tuition 5 days a week (`src/lib/tasks.js`, `src/views/Tasks.jsx`):
   month ("14 days in Mangsir"), and weeks in a row the target was met (this week counts once met;
   one still going doesn't break the streak). **Calendar** shows a Nepali month to tick days you
   forgot, with earlier months.
-- Edit (name, days a week) and delete (with Undo). Stored in `billkhata_tasks`, kept when the
-  tracker is turned off, and in backups (merge adds tasks and ticked days; overwrite replaces).
+- **Paid work**: a task can have **pay per day** (optional), like tuition paid by the days you
+  taught. Each ticked day earns that pay; the card shows "रु 1,300 to get · 3 days", what you
+  earned and got, and the first day still pending. Money you got is taken off the oldest days first,
+  so the later days are the pending ones. **Got paid** takes part of it (shows what's left after
+  it, with "1 day", "5 days" picks) or **Paid all**; more than pending counts as paid ahead. With
+  Money set up it can also be added as money in (from the task's name, into an account you pick);
+  removing the payment (with Undo) removes that too. The Tasks header and the Home card show
+  what's still to get.
+- **A new pay**: when the pay changes and days are already ticked, choose **From today on**
+  (earlier days keep the old pay) or **For all days** (to fix a typo). Stored as
+  `rates: [{ from, amount }]`.
+- **End task**: no more ticking after that day (never before the last ticked day). It moves under
+  **Ended** on the Tasks page, off the Home card, and stays there with its pending money until you
+  delete it; **Start again** opens it back up.
+- Edit (name, days a week, pay) and delete (with Undo, payments too). Stored in `billkhata_tasks`
+  (`tasks`, `done`, `paid`), kept when the tracker is turned off, and in backups (merge adds tasks,
+  ticked days and payments; overwrite replaces).
 
 ## When more than one person paid
 

@@ -26,7 +26,7 @@ import { openWins, WinnerCheckModal } from '../components/Winners.jsx';
 import { moneyLookCount } from './Money.jsx';
 import { calculateTripSettlement, ongoingTrips, tripDay } from '../lib/trips.js';
 import { draftAge, loadScanDraft } from '../lib/scanDraft.js';
-import { toggleDay, weekOf } from '../lib/tasks.js';
+import { earnings, toggleDay, weekOf } from '../lib/tasks.js';
 import { useTasks } from '../components/useTasks.js';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -399,22 +399,24 @@ function TodayTasks() {
   const [state, update] = useTasks();
   if (!settings.tasksOn) return null;
   const today = todayAD();
+  const active = state.tasks.filter((t) => !t.endedOn); // ended tasks: only on the Tasks page
   return (
     <Card className="p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[18px] font-semibold leading-6 text-ink">Today</h2>
         <a href="#/tasks" className="text-[14px] font-medium text-brand hover:underline">{state.tasks.length ? 'All tasks' : 'Add a task'}</a>
       </div>
-      {state.tasks.length ? (
+      {active.length ? (
         <ul className="mt-2 divide-y divide-line">
-          {state.tasks.map((t) => {
+          {active.map((t) => {
             const w = weekOf(state, t, today);
             const done = w.days.find((d) => d.today)?.done;
+            const pending = earnings(state, t).pending;
             return (
               <li key={t.id} className="flex items-center gap-3 py-2.5">
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate text-[15px] font-semibold ${done ? 'text-ink-2' : 'text-ink'}`}>{t.name}</span>
-                  <span className={`t-caption block ${w.met ? 'text-leaf' : 'text-ink-3'}`}>{w.count} of {w.target} this week{w.met ? ' · done' : ''}</span>
+                  <span className={`t-caption block ${w.met ? 'text-leaf' : 'text-ink-3'}`}>{w.count} of {w.target} this week{w.met ? ' · done' : ''}{pending > 0 ? ` · ${money(pending)} to get` : ''}</span>
                 </span>
                 <button type="button" aria-pressed={Boolean(done)} onClick={() => update((s) => toggleDay(s, t.id, today, today))}
                   aria-label={`${t.name}: ${done ? 'done today, tap to undo' : 'tap when done today'}`}
@@ -425,7 +427,7 @@ function TodayTasks() {
             );
           })}
         </ul>
-      ) : <p className="t-caption mt-1 text-ink-3">Add something you do some days a week, like teaching tuition, and tick it off here.</p>}
+      ) : <p className="t-caption mt-1 text-ink-3">{state.tasks.length ? 'Your tasks have ended. Start one again or add a new one on the Tasks page.' : 'Add something you do some days a week, like teaching tuition, and tick it off here.'}</p>}
     </Card>
   );
 }

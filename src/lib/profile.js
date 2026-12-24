@@ -199,7 +199,7 @@ export function restoreExtras(x, mode = 'merge') {
     try { window.dispatchEvent(new Event('billkhata-received')); } catch { /* not in a browser */ }
   }
   if (x.paymentQr?.mode && (over || !loadPaymentQr().mode)) savePaymentQr(x.paymentQr);
-  // Tasks: replaced, or the backup's tasks and ticked days added to these.
+  // Tasks: replaced, or the backup's tasks, ticked days and payments added to these.
   if (x.tasks) {
     const here = loadTasks();
     const them = cleanTasks(x.tasks);
@@ -208,7 +208,9 @@ export function restoreExtras(x, mode = 'merge') {
       const tasks = [...here.tasks, ...them.tasks.filter((t) => !here.tasks.some((h) => h.id === t.id))];
       const done = { ...them.done };
       for (const [id, days] of Object.entries(here.done)) done[id] = [...new Set([...(done[id] || []), ...days])];
-      saveTasks({ tasks, done });
+      const paid = { ...them.paid };
+      for (const [id, list] of Object.entries(here.paid)) paid[id] = [...(paid[id] || []).filter((p) => !list.some((h) => h.id === p.id)), ...list];
+      saveTasks({ tasks, done, paid });
     }
   }
   // Your pixel face: from the backup when this device has none yet (or everything is replaced).

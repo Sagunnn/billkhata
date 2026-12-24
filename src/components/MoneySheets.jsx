@@ -48,7 +48,7 @@ export function AmountInput({ value, onChange, error, readOnly = false, autoFocu
 }
 
 /** Account cards to pick from, each with its balance now. */
-function AccountPicker({ label, value, onChange, accounts, exclude }) {
+export function AccountPicker({ label, value, onChange, accounts, exclude }) {
   return (
     <fieldset>
       <legend className="label">{label}</legend>
@@ -76,7 +76,7 @@ function NoteField({ value, onChange, placeholder, id = 'mn-note', label = 'Note
   );
 }
 
-function useAccountsNow() {
+export function useAccountsNow() {
   const { money, expenses } = useStore();
   return useMemo(() => moneyNow(money, expenses), [money, expenses]);
 }

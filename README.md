@@ -646,6 +646,40 @@ teaching tuition 5 days a week (`src/lib/tasks.js`, `src/views/Tasks.jsx`):
   (`tasks`, `done`, `paid`), kept when the tracker is turned off, and in backups (merge adds tasks,
   ticked days and payments; overwrite replaces).
 
+## Nepali calendar: tithi, the moon, holidays
+
+`#/calendar` (sidebar on wide screens; on phones, Home's date card opens it). Everything is worked
+out on the device; the sun and moon maths (`astronomy-engine`, about 26 KB gzipped) loads only with
+this page or after Home is up.
+
+- **Month view**: a BS month, Sunday first, with the AD day, the moon as it looks, and the tithi in
+  Nepali on each day. Saturdays and public holidays are red; dots mark public holidays (red),
+  holidays for some people or places (blue: women, Kathmandu Valley, Terai or hill districts, a
+  community) and festivals that aren't days off (yellow, can be hidden).
+- **A day**: its tithi named as a patro does ("Bhadra Krishna Ashtami", also in Nepali), when it
+  changes ("Saptami until 08:44, then Ashtami"), the moon's phase and how much is lit, sunrise and
+  sunset in Kathmandu, and that day's holidays with who gets them off.
+- **Tithi** (`src/lib/panchang.js`): each 12° the moon gains on the sun; the day's tithi is the
+  one at sunrise in Kathmandu. Months run new moon to new moon and are named by the sidereal sign
+  (Lahiri) the sun is in when one starts; the Krishna half takes the next month's name, as in Nepal.
+- **Malmas (adhik maas)**: a lunar month the sun doesn't change sign in. It's named like the month
+  after it ("Adhik Jestha", both halves), festivals skip it, and the month shows a note with its
+  span (17 May – 15 Jun 2026). Checked against 2020, 2023, 2026 and 2029.
+- **Holiday database** (`src/lib/holidays.js`): every public holiday and the main festivals once,
+  with who gets it off and a rule: a BS date (Constitution Day, Asoj 3), an AD date (Christmas), a
+  tithi in a lunar month with the moment it must be running (sunrise; midday for the Dashain days;
+  the evening for Laxmi Puja, Chhath and the hill Holi; midnight for Shivaratri), or an Islamic date.
+  `OFFICIAL` holds the Ministry of Home Affairs lists for 2081, 2082 and 2083 by BS date (including
+  one-offs: elections, mourning days, Bhoto Jatra).
+- **Which days** (`src/lib/calendar.js`): a year with a government list uses it (holidays it left
+  for later, like Eid, come from the rule, marked expected); other years are worked out, with the
+  Dashain holiday (Fulpati to Dwadashi) and the Tihar holiday (Laxmi Puja to the day after Bhai
+  Tika) filled in. Moon-based days are marked **expected** until the government's list is out;
+  Eid may move a day (set when the moon is seen).
+- **Checked**: the rules give the same day as the government for every lunar and fixed holiday in
+  2081–2083; Eid is within a day (`tests/holidays.test.js`, `tests/panchang.test.js`). Gaura and
+  Bhoto Jatra don't follow one rule, so they come only from the lists.
+
 ## When more than one person paid
 
 A bill paid by two or more people, equally or not (70 and 50), split among everyone

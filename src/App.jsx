@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
-  BookOpen, ChartColumn, House, ListChecks, Map, ScanLine, SlidersHorizontal, Users, Wallet, Zap,
+  BookOpen, CalendarDays, ChartColumn, House, ListChecks, Map, ScanLine, SlidersHorizontal, Users, Wallet, Zap,
 } from 'lucide-react';
 import { useStore } from './store.jsx';
 import { ModalHost } from './components/Modals.jsx';
@@ -20,6 +20,7 @@ const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] 
 const Reports = lazy(() => import('./views/Reports.jsx'));
 const Settings = lazy(() => import('./views/Settings.jsx'));
 const Tasks = lazy(() => import('./views/Tasks.jsx'));
+const Calendar = lazy(() => import('./views/Calendar.jsx')); // brings the sun and moon maths only when opened
 const CouponImport = lazy(() => import('./views/CouponImport.jsx'));
 const loadSplit = () => import('./views/Split.jsx');
 const SplitHub = named(loadSplit, 'SplitHub');
@@ -39,6 +40,7 @@ const ROUTES = [
   { path: 'trips', label: 'Trips', icon: Map, view: TripsHub },
   { path: 'money', label: 'Money', icon: Wallet, view: Money, tab: true },
   { path: 'reports', label: 'Reports', icon: ChartColumn, view: Reports },
+  { path: 'calendar', label: 'Calendar', icon: CalendarDays, view: Calendar },
   { path: 'tasks', label: 'Tasks', icon: ListChecks, view: Tasks, hidden: (s) => !s.tasksOn }, // turned on in Settings
   { path: 'settings', label: 'Settings', icon: SlidersHorizontal, view: Settings },
 ];

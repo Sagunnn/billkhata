@@ -10,7 +10,7 @@ import { byCategory, countsAsSpend, filterExpenses, reportTotals } from '../lib/
 import { money } from '../lib/format.js';
 import { formatCoupon, needsManualEntry } from '../lib/ird.js';
 import { moneyNow } from '../lib/money.js';
-import { BS_MONTHS, drawWindowFor, formatAD, formatBS, parseYmd, shortBS, todayAD, todayBS } from '../lib/nepaliDate.js';
+import { adToBs, BS_MONTHS, drawWindowFor, formatAD, formatBS, parseYmd, shortBS, todayAD, todayBS } from '../lib/nepaliDate.js';
 import { CATEGORY_ICONS, CATEGORY_SHORT } from '../lib/categoryIcons.js';
 import { isDemoProfile, useStore } from '../store.jsx';
 import { NoBillsYet } from '../components/NoBillsYet.jsx';
@@ -432,6 +432,44 @@ function TodayTasks() {
   );
 }
 
+/**
+ * Today's Nepali date and tithi, and the next public holiday: links to the Calendar. The calendar
+ * maths loads after Home is up (its own chunk), so Home doesn't wait for it.
+ */
+function TodayInCalendar() {
+  const [d, setD] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const today = todayAD();
+    Promise.all([import('../lib/calendar.js'), import('../lib/panchang.js')]).then(([cal, pan]) => {
+      if (!live) return;
+      const next = cal.nextHolidays(today, 1)[0];
+      setD({ today, tithi: pan.lunarDateText(pan.dayInfo(today)).en, info: pan.dayInfo(today), next });
+    }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  if (!d) return null;
+  const bs = adToBs(d.today);
+  const days = d.next ? Math.round((Date.parse(d.next.ad) - Date.parse(d.today)) / 864e5) : 0;
+  const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+  return (
+    <a href="#/calendar" className="tap block rounded-[20px] border border-line bg-surface p-4 hover:bg-sunken/60">
+      <span className="flex items-center gap-3">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-semibold text-ink">{formatBS(bs)}</span>
+          <span className="t-label block truncate text-ink-2">{d.tithi}</span>
+          {d.next && (
+            <span className="t-label mt-1 block truncate text-ink-2">
+              Next holiday: <b className="font-semibold text-danger">{d.next.holidays.map((h) => h.en).join(' · ')}</b> {when}
+            </span>
+          )}
+        </span>
+        <span className="text-[14px] font-medium text-brand">Calendar</span>
+      </span>
+    </a>
+  );
+}
+
 /** A scan read but not saved (the phone closed the app while it was being checked): finish it. */
 function UnfinishedScan() {
   const [d, setD] = useState(null);
@@ -534,6 +572,7 @@ export default function Dashboard() {
           <UnfinishedScan />
           <BackupReminder />
           <TodayTasks />
+          <TodayInCalendar />
           {ongoingTrips(trips).slice(0, 2).map((t) => <TripNow key={t.id} trip={t} />)}
           <WalletHero />
           <LuckyStrip />

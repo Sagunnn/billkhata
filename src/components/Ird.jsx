@@ -379,7 +379,7 @@ function CashApplyModal({ expense: current, onClose }) {
               href={portalLink(current, profile, appOrigin(), { inApp: Boolean(phone?.pasteBack) })}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-center font-semibold text-white shadow-sm hover:bg-blue-900"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-center font-semibold text-on-navy shadow-sm hover:bg-blue-900"
             >
               <ExternalLink className="size-[18px]" />Open portal &amp; auto-fill
             </a>

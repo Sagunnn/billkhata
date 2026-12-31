@@ -30,7 +30,8 @@ import { earnings, toggleDay, weekOf } from '../lib/tasks.js';
 import { useTasks } from '../components/useTasks.js';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const HERO_BG = { backgroundImage: 'linear-gradient(180deg, rgba(245,189,82,0.13) 0%, rgba(245,189,82,0) 50%)' };
+// The wallet card: dark glass lit crimson from the top left and orange from the bottom right.
+const HERO_BG = { backgroundImage: 'radial-gradient(120% 90% at 0% 0%, rgba(225,29,72,0.38) 0%, rgba(225,29,72,0) 55%), radial-gradient(90% 80% at 100% 100%, rgba(234,88,12,0.26) 0%, rgba(234,88,12,0) 60%)' };
 
 /** Opens the ledger with a filter (or a search) already set. */
 function openLedger(patch) {
@@ -80,7 +81,7 @@ function WalletHero() {
   );
   if (!now.ready) {
     return (
-      <section className="rounded-2xl bg-hero p-5 text-hero-ink shadow-lg" style={HERO_BG}>
+      <section className="rounded-2xl border border-white/10 bg-hero p-5 text-hero-ink shadow-lg" style={HERO_BG}>
         {head}
         <p className="mt-2 text-[22px] font-semibold leading-7">Set your cash, bank and wallets once</p>
         <p className="mt-1 text-[14px] leading-5 text-hero-muted">Every bill you save then comes off the account it was paid from, so this stays right.</p>
@@ -95,7 +96,7 @@ function WalletHero() {
   const spent = now.accounts.reduce((t, a) => t + a.spent, 0);
   const desk = now.accounts.length > 4 ? [...now.accounts.slice(0, 3), { id: '_more', name: `${now.accounts.length - 3} more`, kind: 'bank', balance: now.accounts.slice(3).reduce((t, a) => t + a.balance, 0) }] : now.accounts;
   return (
-    <section className="rounded-2xl bg-hero p-5 text-hero-ink shadow-lg md:p-6" style={HERO_BG}>
+    <section className="rounded-2xl border border-white/10 bg-hero p-5 text-hero-ink shadow-lg md:p-6" style={HERO_BG}>
       <div className="md:flex md:items-start md:justify-between">
         <div>
           {head}
@@ -157,7 +158,7 @@ function TripNow({ trip }) {
         <ChevronRight className="size-5 shrink-0 text-ink-2" />
       </a>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <a href={`#/scan?trip=${encodeURIComponent(trip.id)}`} className="tap inline-flex h-11 items-center justify-center gap-2 rounded-[12px] bg-brand text-[14px] font-semibold text-on-brand hover:bg-brand-dark"><ScanLine className="size-[18px]" />Scan a bill</a>
+        <a href={`#/scan?trip=${encodeURIComponent(trip.id)}`} className="tap inline-flex h-11 items-center justify-center gap-2 rounded-[12px] bg-brand-grad text-[14px] font-semibold"><ScanLine className="size-[18px]" />Scan a bill</a>
         <button type="button" onClick={() => openSheet('tripQuick', { tripId: trip.id })} className="tap inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border border-line-strong bg-surface text-[14px] font-semibold text-ink hover:bg-sunken"><Zap className="size-[18px]" />Quick expense</button>
       </div>
     </section>
@@ -191,7 +192,7 @@ function StatementCard() {
             ? `Your last one ends ${shortBS(latest)}. Upload the newer one; rows already saved are skipped.`
             : 'Upload a statement (PDF, Excel or a screenshot) from your bank, eSewa or Khalti: each payment is matched with its bill, and money in is counted. Read on this phone.'}
         </p>
-        <a href="#/money?upload" className="tap mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg bg-navy px-3 text-[14px] font-medium text-[#fff] hover:opacity-90"><Upload className="size-4" />Upload statement</a>
+        <a href="#/money?upload" className="tap mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg bg-navy px-3 text-[14px] font-medium text-on-navy hover:opacity-90"><Upload className="size-4" />Upload statement</a>
       </div>
       <button type="button" onClick={hide} aria-label="Hide" className="tap -mr-1 -mt-1 rounded-full p-1.5 text-ink-3 hover:bg-sunken"><X className="size-4" /></button>
     </div>

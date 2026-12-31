@@ -59,7 +59,7 @@ export function SplitHub() {
         <h1 className="t-h-l text-ink">Split</h1>
         <p className="t-label mt-1 text-ink-2">Share one bill, or every bill of a night out or a trip, and settle up.</p>
       </div>
-      <a href="#/scan?split" className="tap flex items-center gap-3 rounded-2xl bg-brand p-4 text-on-brand shadow-sm hover:bg-brand-dark">
+      <a href="#/scan?split" className="tap flex items-center gap-3 rounded-2xl bg-brand-grad p-4">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-[rgba(255,255,255,0.18)]"><ScanLine className="size-6" /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[16px] font-semibold">Scan a bill to split</span>

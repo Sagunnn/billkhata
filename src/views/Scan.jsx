@@ -448,13 +448,13 @@ export default function Scan() {
       <div className="grid gap-3 md:grid-cols-2">
         {hasCamera ? (
           <button type="button" onClick={() => setCamera(true)} className="card flex flex-col items-center gap-2 border-2 border-dashed border-brand/40 bg-brand-soft px-3 py-6 text-center transition hover:border-brand sm:gap-3 sm:px-6 sm:py-10">
-            <span className="flex size-12 items-center justify-center rounded-full bg-brand text-on-brand shadow sm:size-14"><Camera className="size-6 sm:size-7" /></span>
+            <span className="flex size-12 items-center justify-center rounded-full bg-brand-grad shadow sm:size-14"><Camera className="size-6 sm:size-7" /></span>
             <span className="text-base font-bold text-ink sm:text-lg">Scan a bill</span>
             <span className="text-xs text-ink-2 sm:text-sm">Point the camera at the bill. It’s taken and cropped by itself.</span>
           </button>
         ) : (
           <label className="card flex cursor-pointer flex-col items-center gap-2 border-2 border-dashed border-brand/40 bg-brand-soft px-3 py-6 text-center transition hover:border-brand sm:gap-3 sm:px-6 sm:py-10">
-            <span className="flex size-12 items-center justify-center rounded-full bg-brand text-on-brand shadow sm:size-14"><Camera className="size-6 sm:size-7" /></span>
+            <span className="flex size-12 items-center justify-center rounded-full bg-brand-grad shadow sm:size-14"><Camera className="size-6 sm:size-7" /></span>
             <span className="text-base font-bold text-ink sm:text-lg">Scan a bill</span>
             <span className="text-xs text-ink-2 sm:text-sm">Take a photo with the back camera. Lay the bill flat, in good light.</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={pickFile} />

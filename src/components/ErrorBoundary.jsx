@@ -19,10 +19,10 @@ function CrashCard({ error, scope, onRetry, onHome }) {
       </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {chunk
-          ? <button type="button" className={`${btn} bg-brand text-on-brand sm:col-span-2`} onClick={() => window.location.reload()}><RefreshCw className="size-4" />Reload</button>
+          ? <button type="button" className={`${btn} bg-brand-grad sm:col-span-2`} onClick={() => window.location.reload()}><RefreshCw className="size-4" />Reload</button>
           : (
             <>
-              <button type="button" className={`${btn} bg-brand text-on-brand`} onClick={onRetry}><RotateCcw className="size-4" />Try again</button>
+              <button type="button" className={`${btn} bg-brand-grad`} onClick={onRetry}><RotateCcw className="size-4" />Try again</button>
               <button type="button" className={`${btn} border border-line-strong`} onClick={onHome}><House className="size-4" />{scope === 'window' ? 'Close it' : 'Back to Home'}</button>
             </>
           )}

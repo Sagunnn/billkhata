@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/anek-latin';
-import '@fontsource-variable/anek-devanagari';
-import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource-variable/noto-sans-devanagari';
 import './index.css';
 import { applyTheme } from './lib/theme.js';
 import { loadSettings } from './lib/profile.js';

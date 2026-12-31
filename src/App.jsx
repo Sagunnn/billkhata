@@ -78,13 +78,13 @@ function Sidebar({ route }) {
   const { openSheet, settings } = useStore();
   const counts = useNavCounts();
   return (
-    <aside className="fixed inset-y-0 left-0 hidden w-[248px] flex-col border-r border-line bg-surface px-4 py-5 md:flex">
+    <aside className="glass-bar fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-glass-edge px-4 py-5 md:flex">
       <a href="#/" aria-label="BillKhata home"><Wordmark size={36} /></a>
       <div className="mt-5 grid gap-2">
-        <a href="#/scan" className="tap relative flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-brand text-[15px] font-semibold text-on-brand hover:bg-brand-dark">
+        <a href="#/scan" className="tap bg-brand-grad relative flex h-[52px] items-center justify-center gap-2 rounded-[16px] text-[15px] font-semibold">
           <ScanLine className="size-5" />Scan a bill<Kbd tone="brand" className="absolute right-3">S</Kbd>
         </a>
-        <button type="button" onClick={() => openSheet('quickOut')} className="tap relative flex h-10 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-[14px] font-medium text-ink hover:bg-sunken">
+        <button type="button" onClick={() => openSheet('quickOut')} className="tap relative flex h-10 items-center justify-center gap-2 rounded-lg border border-glass-edge bg-glass text-[14px] font-medium text-ink hover:bg-glass-strong">
           <Zap className="size-[18px]" />Quick expense<Kbd className="absolute right-3">Q</Kbd>
         </button>
       </div>
@@ -94,8 +94,8 @@ function Sidebar({ route }) {
           const count = counts[path];
           return (
             <a key={path} href={`#/${path}`} aria-current={active ? 'page' : undefined}
-              className={`flex h-[42px] items-center gap-3 rounded-lg px-3 text-[15px] font-medium transition ${active ? 'bg-brand-soft text-brand' : 'text-ink hover:bg-sunken'}`}>
-              <Icon className="size-5" strokeWidth={active ? 2.25 : 2} />
+              className={`flex h-[42px] items-center gap-3 rounded-lg px-3 text-[15px] font-medium transition ${active ? 'bg-glass-strong text-ink shadow-[inset_0_0_0_1px_var(--bk-glass-edge)]' : 'text-ink-2 hover:bg-glass hover:text-ink'}`}>
+              <Icon className={`size-5 ${active ? 'text-brand' : ''}`} strokeWidth={active ? 2.25 : 2} />
               <span className="flex-1">{label}</span>
               {count > 0 && <span className="num text-[13px] text-ink-3">{count}</span>}
             </a>
@@ -112,14 +112,14 @@ function Sidebar({ route }) {
 
 function BottomNav({ route }) {
   return (
-    <nav aria-label="Main" className="hide-typing fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-safe backdrop-blur md:hidden">
+    <nav aria-label="Main" className="hide-typing glass-bar fixed inset-x-0 bottom-0 z-40 border-t border-glass-edge pb-safe md:hidden">
       <div className="relative mx-auto grid h-[66px] max-w-lg grid-cols-5 items-center">
         {ROUTES.filter((r) => r.tab).map(({ path, label, icon: Icon }) => {
           const active = route === path;
           if (path === 'scan') {
             return (
               <a key={path} href="#/scan" aria-label="Scan a bill" aria-current={active ? 'page' : undefined} className="flex flex-col items-center gap-1 self-start">
-                <span className="-mt-[23px] flex size-16 items-center justify-center rounded-full border-4 border-canvas bg-brand text-on-brand shadow-scan">
+                <span className="bg-brand-grad -mt-[23px] flex size-16 items-center justify-center rounded-full border-4 border-canvas shadow-scan">
                   <ScanLine className="size-7" />
                 </span>
                 <span className="text-[12px] font-semibold leading-4 text-ink">Scan</span>
@@ -128,10 +128,10 @@ function BottomNav({ route }) {
           }
           return (
             <a key={path} href={`#/${path}`} aria-current={active ? 'page' : undefined} className="flex flex-col items-center gap-1">
-              <span className={`flex h-[30px] w-14 items-center justify-center rounded-full ${active ? 'bg-brand-soft text-brand' : 'text-ink-2'}`}>
+              <span className={`flex h-[30px] w-14 items-center justify-center rounded-full transition ${active ? 'bg-glass-strong text-brand shadow-[inset_0_0_0_1px_var(--bk-glass-edge)]' : 'text-ink-3'}`}>
                 <Icon className="size-[22px]" strokeWidth={active ? 2.25 : 2} />
               </span>
-              <span className={`text-[12px] leading-4 ${active ? 'font-semibold text-brand' : 'font-medium text-ink-2'}`}>{label}</span>
+              <span className={`text-[12px] leading-4 ${active ? 'font-semibold text-ink' : 'font-medium text-ink-3'}`}>{label}</span>
             </a>
           );
         })}
@@ -146,7 +146,7 @@ function UpdateBanner() {
   if (!reload) return null;
   return (
     <div className="above-nav fixed inset-x-0 z-50 flex justify-center px-4 md:bottom-6" role="status">
-      <div className="flex w-full max-w-md items-center gap-3 rounded-[14px] bg-ink px-4 py-3 text-[14px] text-ink-inverse shadow-lg">
+      <div className="flex w-full max-w-md items-center gap-3 rounded-[16px] bg-ink px-4 py-3 text-[14px] text-ink-inverse shadow-lg">
         <span className="flex-1">A new version of BillKhata is ready.</span>
         <button type="button" onClick={reload} className="font-semibold underline">Reload</button>
       </div>

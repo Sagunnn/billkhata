@@ -85,7 +85,7 @@ export function WelcomeSheet({ onClose, step: first = 'hello' }) {
   }
 
   const shell = (children, footer) => (
-    <div className="fixed inset-0 z-[55] flex items-end justify-center bg-[#1c170f]/55 md:items-center md:p-6" role="dialog" aria-modal="true" aria-label="Welcome to BillKhata">
+    <div className="fixed inset-0 z-[55] flex items-end justify-center bg-scrim backdrop-blur-sm md:items-center md:p-6" role="dialog" aria-modal="true" aria-label="Welcome to BillKhata">
       <div className="sheet-max flex w-full max-w-lg flex-col rounded-t-2xl bg-surface shadow-lg md:rounded-2xl">
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-4 pt-5">
           {at >= 0 && step !== 'tour' && <div className="mb-4"><Dots n={steps.length} at={at} /></div>}

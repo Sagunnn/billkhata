@@ -13,7 +13,7 @@ export function NoBillsYet() {
       title="No bills yet"
       action={(
         <div className="flex flex-col items-center gap-2 sm:flex-row">
-          <a href="#/scan" className="tap inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark">
+          <a href="#/scan" className="tap inline-flex h-10 items-center gap-2 rounded-lg bg-brand-grad px-4 text-sm font-semibold">
             <ScanLine className="size-[18px]" />Scan a bill
           </a>
           <Button icon={Zap} onClick={() => openSheet('quickOut')}>Quick expense</Button>

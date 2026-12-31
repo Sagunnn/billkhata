@@ -17,7 +17,7 @@ export const EMPTY_PROFILE = {
 export const DEFAULT_SETTINGS = {
   ocrEngine: OCR_ENGINES.LOCAL,
   nepaliScript: false,
-  theme: 'system', // 'system' | 'light' | 'dark'
+  theme: 'dark', // 'dark' (the default since the glass theme) | 'light' | 'system'
   showLuckyDraw: true, // the marigold lucky-draw strip on Home
   tasksOn: false, // the task tracker: off (out of sight) until turned on in Settings
   visionProvider: 'gemini',
@@ -49,6 +49,9 @@ export function loadSettings() {
   // Before PaddleOCR the on-device engine was Tesseract; carry those choices over.
   if (s.ocrEngine === 'tesseract') s.ocrEngine = OCR_ENGINES.LOCAL;
   if (s.nepaliScript == null && tesseractNepali != null) s.nepaliScript = Boolean(tesseractNepali);
+  // The glass theme is dark first: anyone still on the old default ('system') moves to dark once.
+  // Choosing System or Light again afterwards sticks (glassTheme is saved with the settings).
+  if (!s.glassTheme) { if (!s.theme || s.theme === 'system') s.theme = 'dark'; s.glassTheme = true; }
   return {
     ...DEFAULT_SETTINGS,
     ...s,

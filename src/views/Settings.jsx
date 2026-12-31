@@ -130,9 +130,9 @@ function AppearanceSection() {
   return (
     <Card className="p-4 md:p-5">
       <h2 className="mb-1 flex items-center gap-2 text-lg font-bold"><Palette className="size-5" />Appearance</h2>
-      <p className="mb-4 text-sm text-slate-600">Dark mode follows your phone unless you pick one.</p>
-      <Segmented value={settings.theme || 'system'} onChange={(theme) => setSettings({ ...settings, theme })}
-        options={[{ value: 'system', label: 'System', icon: Monitor }, { value: 'light', label: 'Light', icon: Sun }, { value: 'dark', label: 'Dark', icon: Moon }]} />
+      <p className="mb-4 text-sm text-slate-600">Dark glass by default. Light is the same look in white; System follows your phone.</p>
+      <Segmented value={settings.theme || 'dark'} onChange={(theme) => setSettings({ ...settings, theme })}
+        options={[{ value: 'dark', label: 'Dark', icon: Moon }, { value: 'light', label: 'Light', icon: Sun }, { value: 'system', label: 'System', icon: Monitor }]} />
       <div className="mt-4">
         <Toggle id="s-lucky" checked={settings.showLuckyDraw !== false} onChange={(showLuckyDraw) => setSettings({ ...settings, showLuckyDraw })}
           label="Lucky draw on Home" description="The strip that says how many cash bills are ready for the IRD draw, while a draw window is open." />

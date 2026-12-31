@@ -1,17 +1,26 @@
 @import "tailwindcss";
 
 /*
- * BillKhata · "A paper khata, made calm" (Figma: BillKhata Redesign → Foundations).
- * Every colour is a token with a light and a dark value. Tailwind's slate, white, emerald, amber,
- * red and blue families are pointed at those tokens, so every screen (including ones the design
- * doesn't cover yet) takes the paper-and-ink look and works in dark mode.
+ * BillKhata · "Dark glass": near-black with soft crimson, indigo and orange light behind frosted
+ * cards; the main action is a crimson-to-orange gradient. Dark is the default, light the
+ * alternative (cool white glass). Every colour is a token with a light and a dark value.
+ * Tailwind's slate, white, emerald, amber, red and blue families are pointed at those tokens, so
+ * every screen takes the look and works in both modes.
  */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: "Anek Latin Variable", "Anek Devanagari Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-nepali: "Anek Devanagari Variable", "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Geist for English and numbers; Nepali letters (and रु) fall through to Noto Sans Devanagari. */
+  --font-sans: "Geist Variable", "Noto Sans Devanagari Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-nepali: "Noto Sans Devanagari Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Glass: see-through fills and their light edge, the field fill, and the dimmed page behind sheets. */
+  --color-glass: var(--bk-glass);
+  --color-glass-strong: var(--bk-glass-strong);
+  --color-glass-edge: var(--bk-glass-edge);
+  --color-field: var(--bk-field);
+  --color-scrim: var(--bk-scrim);
 
   /* Semantic tokens */
   --color-canvas: var(--bk-canvas);
@@ -32,6 +41,7 @@
   --color-on-brand: var(--bk-brand-on);
   --color-navy: var(--bk-navy);
   --color-navy-soft: var(--bk-navy-tint);
+  --color-on-navy: var(--bk-navy-on);
   --color-leaf: var(--bk-success);
   --color-leaf-soft: var(--bk-success-tint);
   --color-warn: var(--bk-warning);
@@ -97,158 +107,182 @@
   --color-blue-900: var(--bk-navy);
   --color-blue-950: var(--bk-b950);
 
-  /* Radius: sm 8 thumbs · md 12 inputs and buttons · lg 18 cards · xl 24 hero and sheets */
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 18px;
-  --radius-2xl: 24px;
+  /* Radius: md 10 small controls · lg 14 inputs and buttons · xl 20 cards · 2xl 28 hero and sheets */
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
 
-  /* Elevation: 1 card · 2 sheet · 3 scan button */
-  --shadow-sm: 0 1px 2px rgb(28 23 15 / 0.06), 0 2px 8px rgb(28 23 15 / 0.04);
-  --shadow-md: 0 1px 2px rgb(28 23 15 / 0.06), 0 2px 8px rgb(28 23 15 / 0.04);
-  --shadow-lg: 0 -8px 32px rgb(28 23 15 / 0.14);
-  --shadow-2xl: 0 -8px 32px rgb(28 23 15 / 0.14);
-  --shadow-scan: 0 6px 16px -2px rgb(28 23 15 / 0.28), 0 2px 4px rgb(28 23 15 / 0.12);
+  /* Elevation: card · sheet · the glowing Scan button */
+  --shadow-sm: var(--bk-shadow-card);
+  --shadow-md: var(--bk-shadow-card);
+  --shadow-lg: var(--bk-shadow-sheet);
+  --shadow-2xl: var(--bk-shadow-sheet);
+  --shadow-scan: 0 10px 30px -6px rgb(225 29 72 / 0.55), 0 2px 6px rgb(0 0 0 / 0.25);
 }
 
-/* ---------- Light (default) ---------- */
+/* ---------- Light (the alternative): cool white glass ---------- */
 :root {
   color-scheme: light;
-  --bk-canvas: #f6f1e9;
-  --bk-surface: #fffdf9;
-  --bk-sunken: #eee7db;
+  --bk-canvas: #f3f3f6;
+  --bk-surface: #ffffff;
+  --bk-sunken: #ebebf0;
   --bk-raised: #ffffff;
-  --bk-inverse: #1c1915;
-  --bk-ink: #1c1915;
-  --bk-ink-2: #5c554b;
-  --bk-ink-3: #867e72;
-  --bk-ink-inverse: #fffdf9;
-  --bk-ink-inverse-muted: #bdb5a9;
-  --bk-line: #e5ddcf;
-  --bk-line-strong: #cec4b3;
-  --bk-brand: #b91c1c;
-  --bk-brand-pressed: #991b1b;
-  --bk-brand-tint: #fbe9e4;
+  --bk-inverse: #0b0b0f;
+  --bk-ink: #0b0b0f;
+  --bk-ink-2: #52525b;
+  --bk-ink-3: #71717a;
+  --bk-ink-inverse: #fafafa;
+  --bk-ink-inverse-muted: #a1a1aa;
+  --bk-line: #e4e4ea;
+  --bk-line-strong: #d0d0d8;
+  --bk-brand: #e11d48;
+  --bk-brand-pressed: #be123c;
+  --bk-brand-tint: #ffe4e9;
   --bk-brand-on: #ffffff;
-  --bk-navy: #1e3a8a;
-  --bk-navy-tint: #e7ecf9;
-  --bk-success: #0d7148;
-  --bk-success-tint: #e1f2e8;
-  --bk-warning: #9a5a06;
-  --bk-warning-tint: #fcefd5;
-  --bk-danger: #b42318;
-  --bk-danger-tint: #fde7e3;
-  --bk-marigold: #e59a0c;
-  --bk-marigold-ink: #7a4d00;
-  --bk-marigold-tint: #fdf1d3;
-  --bk-hero: #1c1915;
-  --bk-hero-ink: #fffdf9;
-  --bk-hero-muted: #bdb5a9;
-  --bk-hero-soft: #2c2924;
-  --bk-hero-line: #4d463d;
+  --bk-navy: #4f46e5;
+  --bk-navy-tint: #e8e7fd;
+  --bk-navy-on: #ffffff;
+  --bk-success: #047857;
+  --bk-success-tint: #d9f5e8;
+  --bk-warning: #b45309;
+  --bk-warning-tint: #fdf0d5;
+  --bk-danger: #dc2626;
+  --bk-danger-tint: #fde4e4;
+  --bk-marigold: #f59e0b;
+  --bk-marigold-ink: #92400e;
+  --bk-marigold-tint: #fdf1d6;
+  /* The wallet card stays dark in light mode too, like a premium card. */
+  --bk-hero: #0e0e13;
+  --bk-hero-ink: #fafafa;
+  --bk-hero-muted: #a1a1aa;
+  --bk-hero-soft: #1a1a22;
+  --bk-hero-line: #2c2c36;
+  --bk-glass: rgb(255 255 255 / 0.72);
+  --bk-glass-strong: rgb(255 255 255 / 0.92);
+  --bk-glass-edge: rgb(15 15 25 / 0.07);
+  --bk-glass-shine: rgb(255 255 255 / 0.9);
+  --bk-field: rgb(255 255 255 / 0.85);
+  --bk-scrim: rgb(9 9 12 / 0.45);
+  --bk-glow-1: rgb(225 29 72 / 0.10);
+  --bk-glow-2: rgb(79 70 229 / 0.09);
+  --bk-glow-3: rgb(234 88 12 / 0.07);
+  --bk-shadow-card: 0 1px 2px rgb(15 15 25 / 0.04), 0 8px 24px -12px rgb(15 15 25 / 0.12);
+  --bk-shadow-sheet: 0 -12px 40px rgb(15 15 25 / 0.16);
   /* in-between steps */
-  --bk-s50: #faf6ef;
-  --bk-s400: #a39a8d;
-  --bk-s700: #453f37;
-  --bk-s800: #2c2924;
-  --bk-s950: #100e0b;
-  --bk-e100: #cfeadb;
-  --bk-e200: #b7dfc8;
-  --bk-e300: #8fcfae;
-  --bk-e400: #4fb085;
-  --bk-e500: #1f8f5f;
-  --bk-e600: #0f7d50;
-  --bk-e800: #0a5c3a;
-  --bk-e900: #084a2f;
-  --bk-e950: #053320;
-  --bk-a100: #fbe5bb;
-  --bk-a200: #f6d390;
-  --bk-a300: #ecbc5c;
-  --bk-a500: #d08a0a;
-  --bk-a600: #b06f07;
-  --bk-a900: #5e3b02;
-  --bk-a950: #3f2801;
-  --bk-r100: #fbd5ce;
-  --bk-r200: #f6b8ad;
-  --bk-r800: #8f1c13;
-  --bk-r900: #6f160f;
-  --bk-r950: #4a0e09;
-  --bk-b100: #d5ddf4;
-  --bk-b200: #b9c7ee;
-  --bk-b300: #93a8e3;
-  --bk-b950: #14275e;
+  --bk-s50: #f8f8fa;
+  --bk-s400: #a1a1aa;
+  --bk-s700: #3f3f46;
+  --bk-s800: #27272a;
+  --bk-s950: #09090b;
+  --bk-e100: #c9f0dc;
+  --bk-e200: #a7e6c7;
+  --bk-e300: #6fd3a4;
+  --bk-e400: #34b37d;
+  --bk-e500: #10935e;
+  --bk-e600: #0b7f51;
+  --bk-e800: #065c3b;
+  --bk-e900: #054a30;
+  --bk-e950: #03301f;
+  --bk-a100: #fbe6b5;
+  --bk-a200: #f8d488;
+  --bk-a300: #f3bb4e;
+  --bk-a500: #d97706;
+  --bk-a600: #b45309;
+  --bk-a900: #5c2d06;
+  --bk-a950: #3b1d03;
+  --bk-r100: #fdd3d3;
+  --bk-r200: #fbb4b4;
+  --bk-r800: #991b1b;
+  --bk-r900: #7f1d1d;
+  --bk-r950: #450a0a;
+  --bk-b100: #d9d7fc;
+  --bk-b200: #bdb9f9;
+  --bk-b300: #9690f3;
+  --bk-b950: #1e1b4b;
   /* Sizes shared by sticky parts. The mobile header is 3.5rem plus the notch. */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --header-h: calc(3.75rem + var(--safe-top));
 }
 
-/* ---------- Dark ---------- */
+/* ---------- Dark (the default): near-black glass ---------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bk-canvas: #14120f;
-  --bk-surface: #1d1a16;
-  --bk-sunken: #100e0b;
-  --bk-raised: #27231d;
-  --bk-inverse: #f2ece2;
-  --bk-ink: #f2ece2;
-  --bk-ink-2: #b6ac9e;
-  --bk-ink-3: #8a8173;
-  --bk-ink-inverse: #1c1915;
-  --bk-ink-inverse-muted: #5a5348;
-  --bk-line: #302b24;
-  --bk-line-strong: #463f35;
-  --bk-brand: #f0705f;
-  --bk-brand-pressed: #f38b7c;
-  --bk-brand-tint: #3a1d19;
-  --bk-brand-on: #1f0b08;
-  --bk-navy: #9db3f6;
-  --bk-navy-tint: #1c2440;
-  --bk-success: #62d3a1;
-  --bk-success-tint: #12291f;
-  --bk-warning: #f2b65a;
-  --bk-warning-tint: #33260e;
-  --bk-danger: #ff8a7a;
-  --bk-danger-tint: #3b1a15;
-  --bk-marigold: #f5c04a;
-  --bk-marigold-ink: #f5c04a;
-  --bk-marigold-tint: #33280d;
-  /* The wallet card stays obsidian in dark mode (review round 2). */
-  --bk-hero: #221f1d;
-  --bk-hero-ink: #faf7f2;
-  --bk-hero-muted: #a89f92;
-  --bk-hero-soft: #2e2a26;
-  --bk-hero-line: #3e3832;
-  --bk-s50: #191612;
-  --bk-s400: #6e665a;
-  --bk-s700: #cfc6b8;
-  --bk-s800: #e2dbcf;
-  --bk-s950: #faf7f2;
-  --bk-e100: #173828;
-  --bk-e200: #1d4532;
-  --bk-e300: #28603f;
-  --bk-e400: #3f9a70;
-  --bk-e500: #4fc08d;
-  --bk-e600: #5acb98;
-  --bk-e800: #86e0b8;
-  --bk-e900: #a9ebcd;
-  --bk-e950: #c9f3df;
-  --bk-a100: #3d2d10;
-  --bk-a200: #4a3712;
-  --bk-a300: #6b4f16;
-  --bk-a500: #f2b65a;
-  --bk-a600: #f2b65a;
-  --bk-a900: #f8d898;
-  --bk-a950: #fbe7bf;
-  --bk-r100: #4a2019;
-  --bk-r200: #5c2820;
-  --bk-r800: #ffa597;
-  --bk-r900: #ffc0b6;
-  --bk-r950: #ffd9d2;
-  --bk-b100: #222c4d;
-  --bk-b200: #2c3a63;
-  --bk-b300: #41558c;
-  --bk-b950: #c4d2fa;
+  --bk-canvas: #09090c;
+  --bk-surface: #121217;
+  --bk-sunken: #0d0d11;
+  --bk-raised: #17171d;
+  --bk-inverse: #f4f4f5;
+  --bk-ink: #f4f4f5;
+  --bk-ink-2: #a1a1aa;
+  --bk-ink-3: #75757f;
+  --bk-ink-inverse: #0b0b0f;
+  --bk-ink-inverse-muted: #52525b;
+  --bk-line: #24242c;
+  --bk-line-strong: #35353f;
+  --bk-brand: #f43f5e;
+  --bk-brand-pressed: #fb7185;
+  --bk-brand-tint: #2b1118;
+  --bk-brand-on: #ffffff;
+  --bk-navy: #a5b4fc;
+  --bk-navy-tint: #1b1d36;
+  --bk-navy-on: #0b0b0f;
+  --bk-success: #34d399;
+  --bk-success-tint: #0d261c;
+  --bk-warning: #fbbf24;
+  --bk-warning-tint: #2a210b;
+  --bk-danger: #f87171;
+  --bk-danger-tint: #2c1214;
+  --bk-marigold: #fbbf24;
+  --bk-marigold-ink: #fcd34d;
+  --bk-marigold-tint: #2a220c;
+  --bk-hero: #101016;
+  --bk-hero-ink: #fafafa;
+  --bk-hero-muted: #a1a1aa;
+  --bk-hero-soft: #1b1b23;
+  --bk-hero-line: #2a2a34;
+  --bk-glass: rgb(255 255 255 / 0.045);
+  --bk-glass-strong: rgb(255 255 255 / 0.085);
+  --bk-glass-edge: rgb(255 255 255 / 0.08);
+  --bk-glass-shine: rgb(255 255 255 / 0.06);
+  --bk-field: rgb(255 255 255 / 0.05);
+  --bk-scrim: rgb(0 0 0 / 0.6);
+  --bk-glow-1: rgb(225 29 72 / 0.22);
+  --bk-glow-2: rgb(99 102 241 / 0.16);
+  --bk-glow-3: rgb(234 88 12 / 0.12);
+  --bk-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --bk-shadow-sheet: 0 -16px 48px rgb(0 0 0 / 0.55);
+  --bk-s50: #111116;
+  --bk-s400: #5b5b66;
+  --bk-s700: #d4d4d8;
+  --bk-s800: #e4e4e7;
+  --bk-s950: #fafafa;
+  --bk-e100: #11301f;
+  --bk-e200: #163d29;
+  --bk-e300: #1f5a3c;
+  --bk-e400: #2f9a68;
+  --bk-e500: #3fc58a;
+  --bk-e600: #34d399;
+  --bk-e800: #86efac;
+  --bk-e900: #bbf7d0;
+  --bk-e950: #dcfce7;
+  --bk-a100: #33270c;
+  --bk-a200: #43330f;
+  --bk-a300: #6b5014;
+  --bk-a500: #fbbf24;
+  --bk-a600: #fbbf24;
+  --bk-a900: #fde68a;
+  --bk-a950: #fef3c7;
+  --bk-r100: #3a1518;
+  --bk-r200: #4c1b20;
+  --bk-r800: #fca5a5;
+  --bk-r900: #fecaca;
+  --bk-r950: #fee2e2;
+  --bk-b100: #1f2142;
+  --bk-b200: #2a2d5a;
+  --bk-b300: #3f4485;
+  --bk-b950: #e0e7ff;
 }
 
 @layer base {
@@ -258,7 +292,16 @@
   html, body { overflow-x: clip; }
   /* The installed app doesn't bounce or pull past its ends like a web page. */
   @media (display-mode: standalone) { html, body { overscroll-behavior: none; } }
-  body { @apply bg-canvas text-ink antialiased; font-feature-settings: "ss01"; }
+  body { @apply bg-canvas text-ink antialiased; }
+  /* The light the glass sits on: crimson top left, indigo right, orange at the bottom. Fixed, so
+     cards slide over it. */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(60% 45% at 0% 0%, var(--bk-glow-1), transparent 70%),
+      radial-gradient(50% 40% at 100% 35%, var(--bk-glow-2), transparent 70%),
+      radial-gradient(70% 45% at 40% 100%, var(--bk-glow-3), transparent 70%);
+  }
   :focus-visible { @apply outline-2 outline-offset-2 outline-navy; }
   /* Digits line up in lists, tables and number fields. */
   table, .font-mono, input[inputmode="numeric"], input[inputmode="decimal"], input[type="date"] { font-variant-numeric: tabular-nums; }
@@ -283,7 +326,7 @@
   .t-mono-s { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.3px; }
 
   .input {
-    @apply block w-full rounded-lg border border-line-strong bg-surface px-3.5 py-3 text-[15px] leading-[22px] text-ink
+    @apply block w-full rounded-lg border border-line-strong bg-field px-3.5 py-3 text-[15px] leading-[22px] text-ink
       placeholder:text-ink-3 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/25
       disabled:bg-sunken disabled:text-ink-3;
   }
@@ -293,7 +336,24 @@
   .input-error { @apply border-danger focus:border-danger focus:ring-danger/25; }
   .input-ok { @apply border-line-strong; }
   .label { @apply mb-1.5 block text-[14px] font-medium leading-[18px] text-ink-2; }
-  .card { @apply rounded-xl border border-line bg-surface shadow-sm; }
+  /* Frosted card: see-through fill, a light edge and a faint shine on top. No backdrop blur here
+     (lists have many cards; the light behind them is fixed, so the look holds without it). */
+  .card {
+    @apply rounded-xl border border-glass-edge bg-glass shadow-sm;
+    box-shadow: inset 0 1px 0 var(--bk-glass-shine), var(--bk-shadow-card);
+  }
+  /* Real blur for things content scrolls under: bars, the bottom tabs. */
+  .glass-bar { @apply bg-canvas/70 backdrop-blur-xl backdrop-saturate-150; }
+  /* The main action: crimson to orange, glowing a little. */
+  .bg-brand-grad {
+    background-image: linear-gradient(135deg, #e11d48 0%, #f43f5e 45%, #ea580c 100%);
+    box-shadow: 0 10px 28px -12px rgb(225 29 72 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.2);
+    color: #fff;
+  }
+  .bg-brand-grad:hover { filter: brightness(1.07); }
+  .bg-brand-grad:disabled { background-image: none; box-shadow: none; filter: none; }
+  /* Big numbers can carry the gradient too. */
+  .text-brand-grad { background: linear-gradient(135deg, #fb7185, #f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .skeleton { @apply animate-pulse rounded-md bg-line/80; }
   /* Voucher codes look rubber-stamped so people copy them onto the paper bill. */
   .stamp {
@@ -302,7 +362,7 @@
   /* Dashed ledger rule above a total, like a khata. */
   .ledger-rule { border-top: 1px dashed var(--bk-line-strong); }
   .chip {
-    @apply inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 text-[14px] font-medium text-ink;
+    @apply inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-glass-edge bg-glass px-3.5 text-[14px] font-medium text-ink;
   }
   .chip[aria-pressed="true"], .chip[aria-checked="true"], .chip-on { @apply border-ink bg-ink text-ink-inverse; }
 }

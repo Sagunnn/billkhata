@@ -8,12 +8,12 @@ import { useToast } from './Toast.jsx';
 // Primary (sindoor) is the one main action per screen; secondary for the rest; tonal for a red
 // action that isn't the main one; ghost for quiet text buttons. Disabled is sunken, never faded red.
 const VARIANTS = {
-  primary: 'bg-brand text-on-brand hover:bg-brand-dark',
+  primary: 'bg-brand-grad', // sets its own white text (text-white here is the card colour)
   dark: 'bg-ink text-ink-inverse hover:opacity-90',
-  outline: 'border border-line-strong bg-surface text-ink hover:bg-sunken',
+  outline: 'border border-glass-edge bg-glass text-ink hover:bg-glass-strong',
   tonal: 'bg-brand-soft text-brand hover:bg-brand-soft/70',
   ghost: 'text-ink hover:bg-sunken',
-  danger: 'border border-line-strong bg-surface text-danger hover:bg-danger-soft',
+  danger: 'border border-glass-edge bg-glass text-danger hover:bg-danger-soft',
   copied: 'border border-emerald-300 bg-leaf-soft text-leaf',
 };
 const SIZES = {
@@ -93,7 +93,7 @@ export function Notice({ tone = 'info', title, children, action, icon, className
 /** A small rounded action inside a notice ("Re-scan with Vision AI"). */
 export function ActionChip({ icon: Icon, children, className = '', ...props }) {
   return (
-    <button type="button" className={`tap inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-raised px-3 py-[7px] text-[14px] font-medium text-ink hover:bg-sunken disabled:opacity-60 ${className}`} {...props}>
+    <button type="button" className={`tap inline-flex items-center gap-1.5 rounded-full border border-glass-edge bg-glass-strong px-3 py-[7px] text-[14px] font-medium text-ink hover:bg-sunken disabled:opacity-60 ${className}`} {...props}>
       {Icon && <Icon className="size-3.5" aria-hidden="true" />}{children}
     </button>
   );
@@ -222,14 +222,14 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
   if (!open) return null;
   const width = { md: 'md:max-w-lg', lg: 'md:max-w-2xl', xl: 'md:max-w-4xl' }[size];
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1c170f]/55 md:items-center md:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-scrim backdrop-blur-sm md:items-center md:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`sheet-max flex w-full flex-col rounded-t-2xl bg-surface shadow-lg outline-none md:rounded-2xl ${width}`}
+        className={`sheet-max flex w-full flex-col rounded-t-2xl border-t border-glass-edge bg-raised shadow-lg outline-none md:rounded-2xl md:border ${width}`}
       >
         {/* Sheet handle on phones */}
         <div className="flex justify-center pt-2 md:hidden" aria-hidden="true"><span className="h-1 w-10 rounded-full bg-line-strong" /></div>
@@ -238,7 +238,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
             <h2 className="t-h-s text-ink">{title}</h2>
             {subtitle && <p className="t-label text-ink-2">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} className="tap -mr-1.5 flex size-10 items-center justify-center rounded-full border border-line bg-surface text-ink-2 hover:bg-sunken" aria-label="Close">
+          <button type="button" onClick={onClose} className="tap -mr-1.5 flex size-10 items-center justify-center rounded-full border border-glass-edge bg-glass text-ink-2 hover:bg-glass-strong hover:text-ink" aria-label="Close">
             <X className="size-5" />
           </button>
         </div>
@@ -253,7 +253,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
 export function EmptyState({ icon: Icon, title, children, action }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      {Icon && <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-sunken"><Icon className="size-7 text-ink-2" /></div>}
+      {Icon && <div className="mb-3 flex size-14 items-center justify-center rounded-2xl border border-glass-edge bg-glass-strong"><Icon className="size-7 text-ink-2" /></div>}
       <p className="t-h-s text-ink">{title}</p>
       {children && <p className="t-body mt-1 max-w-sm text-ink-2">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -279,7 +279,7 @@ export function Toggle({ checked, onChange, label, description, id }) {
 
 export function Segmented({ value, onChange, options, className = '' }) {
   return (
-    <div className={`inline-flex max-w-full rounded-[14px] bg-sunken p-1 ${className}`} role="radiogroup">
+    <div className={`inline-flex max-w-full rounded-[14px] border border-glass-edge bg-sunken p-1 ${className}`} role="radiogroup">
       {options.map((o) => (
         <button
           key={o.value}
@@ -287,7 +287,7 @@ export function Segmented({ value, onChange, options, className = '' }) {
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`tap inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 py-2 text-[14px] font-medium transition sm:px-3 ${value === o.value ? 'bg-raised text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}
+          className={`tap inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 py-2 text-[14px] font-medium transition sm:px-3 ${value === o.value ? 'bg-glass-strong text-ink shadow-sm ring-1 ring-glass-edge' : 'text-ink-2 hover:text-ink'}`}
         >
           {o.icon && <o.icon className="size-4" aria-hidden="true" />}{o.label}
         </button>

@@ -39,15 +39,24 @@ restore can load them again on purpose.
 
 ## Design
 
-The 2026 redesign (Figma: *BillKhata Redesign*): paper and ink colours, sindoor red for the one
-main action, navy for "read from the bill", marigold for the lucky draw. Fonts are Anek Latin,
-Anek Devanagari and JetBrains Mono (for codes and narrations), self-hosted with fontsource.
+**Dark glass** (since 3.6): dark first, near-black (`#09090c`) with soft crimson, indigo and orange
+light fixed behind frosted cards; the main action (Scan, Save, primary buttons, the logo) is a
+crimson-to-orange gradient with a slight glow. Light is the same look in cool white. Indigo still
+marks "read from the bill", amber the lucky draw. Fonts: Geist for English and numbers, Noto Sans
+Devanagari for Nepali (and रु), Geist Mono for codes, all self-hosted with fontsource.
 
 - **Tokens** live in `src/index.css` as CSS variables (`--bk-canvas`, `--bk-ink`, `--bk-brand`…),
-  with a dark set under `[data-theme="dark"]`. Tailwind's slate / white / emerald / amber / red /
-  blue colours point at the same variables, so older screens follow the theme too.
-- **Theme:** Settings → Appearance (System, Light, Dark). An inline script in `index.html` sets it
-  before the first paint, so there's no flash.
+  light under `:root`, dark under `[data-theme="dark"]`. Tailwind's slate / white / emerald /
+  amber / red / blue colours point at the same variables, so older screens follow the theme too
+  (so `text-white` is the card colour, not white: text on the gradient comes from `.bg-brand-grad`,
+  on indigo from `text-on-navy`).
+- **Glass:** `.card` is a see-through fill (`--bk-glass`) with a light edge and a faint shine, but
+  no backdrop blur (long lists stay fast; the light behind is fixed). Real blur only where content
+  scrolls underneath: the bottom tabs and sidebar (`.glass-bar`) and the dimmed page behind sheets.
+  Sheets themselves are solid (`--bk-raised`) so forms stay readable.
+- **Theme:** Settings → Appearance (Dark, Light, System). Dark is the default; people still on the
+  old default (System) were moved to Dark once (`glassTheme` in settings), and a choice made after
+  that sticks. An inline script in `index.html` applies it before the first paint, so there's no flash.
 - **Shared pieces** (`src/components/ui.jsx`): Button (primary, outline, tonal, ghost, danger),
   Badge, Notice, Chip, ActionChip, Segmented, Toggle, Tooltip, Kbd and the bottom sheet (Modal).
 - **Navigation:** phones have five tabs (Home, Ledger, Scan raised in the middle, Split, Money);
